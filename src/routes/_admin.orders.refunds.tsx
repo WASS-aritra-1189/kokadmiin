@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import type React from "react";
+import { Search, Eye, X } from "lucide-react";
 import { ordersService, type Refund } from "@/services/orders.service";
 
 export const Route = createFileRoute("/_admin/orders/refunds")({ component: RefundsPage });
@@ -43,6 +44,7 @@ export default function RefundsPage() {
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<"ALL" | RefundStatus>("ALL");
   const [q, setQ] = useState("");
+  const [selected, setSelected] = useState<Refund | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -131,14 +133,15 @@ export default function RefundsPage() {
                 <th className="px-3 py-2 text-left">Razorpay Payment ID</th>
                 <th className="px-3 py-2 text-left">Razorpay Refund ID</th>
                 <th className="px-3 py-2 text-left">Reason</th>
+                <th className="px-3 py-2 text-left">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-[#6B7280]">Loading…</td></tr>
+                <tr><td colSpan={9} className="px-4 py-8 text-center text-[#6B7280]">Loading…</td></tr>
               )}
               {!loading && filtered.length === 0 && (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-[#6B7280]">No refunds found.</td></tr>
+                <tr><td colSpan={9} className="px-4 py-8 text-center text-[#6B7280]">No refunds found.</td></tr>
               )}
               {!loading && filtered.map((r) => (
                 <tr key={r.id} className="border-b border-[#F3F4F6] last:border-0 hover:bg-[#FAFAF9]">
@@ -153,6 +156,14 @@ export default function RefundsPage() {
                   <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B7280]">{r.razorpayPaymentId ?? "—"}</td>
                   <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B7280]">{r.razorpayRefundId ?? "—"}</td>
                   <td className="px-3 py-2.5 max-w-[200px] truncate text-[#4B5563]" title={r.reason ?? ""}>{r.reason ?? "—"}</td>
+                  <td className="px-3 py-2.5">
+                    <button
+                      onClick={() => setSelected(r)}
+                      className="flex items-center gap-1 rounded-md border border-[#E5E7EB] px-2 py-1 text-[11px] text-[#4B5563] hover:border-[#4F46E5] hover:text-[#4F46E5]"
+                    >
+                      <Eye className="h-3 w-3" /> Details
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -163,6 +174,61 @@ export default function RefundsPage() {
           Showing <span className="font-medium text-[#111827]">{filtered.length}</span> of {all.length}
         </div>
       </div>
+
+      {selected && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4" onClick={() => setSelected(null)}>
+          <div className="w-full max-w-lg rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4">
+              <div>
+                <h2 className="text-[15px] font-semibold">Refund Details</h2>
+                <p className="text-[11px] text-[#6B7280] mt-0.5 font-mono">{selected.id}</p>
+              </div>
+              <button onClick={() => setSelected(null)} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                {([
+                  ["Status", <StatusBadge status={selected.refundStatus} />],
+                  ["Type", <TypeBadge type={selected.refundType} />],
+                  ["Amount", <span className="font-semibold tabular-nums">₹{Number(selected.refundAmount).toFixed(2)}</span>],
+                  ["Customer", selected.account?.loginId ?? "—"],
+                  ["Created", new Date(selected.createdAt).toLocaleString("en-IN")],
+                  ["Updated", new Date(selected.updatedAt).toLocaleString("en-IN")],
+                  ["Processed At", selected.processedAt ? new Date(selected.processedAt).toLocaleString("en-IN") : "—"],
+                ] as [string, React.ReactNode][]).map(([label, value]) => (
+                  <div key={label} className="rounded-lg bg-[#F9FAFB] px-3 py-2.5">
+                    <div className="text-[10px] font-medium uppercase tracking-wider text-[#9CA3AF] mb-1">{label}</div>
+                    <div className="text-[12px] text-[#111827]">{value}</div>
+                  </div>
+                ))}
+              </div>
+              {([
+                ["Razorpay Payment ID", selected.razorpayPaymentId],
+                ["Razorpay Refund ID", selected.razorpayRefundId],
+              ] as [string, string | null][]).map(([label, value]) => value && (
+                <div key={label} className="rounded-lg bg-[#F9FAFB] px-3 py-2.5">
+                  <div className="text-[10px] font-medium uppercase tracking-wider text-[#9CA3AF] mb-1">{label}</div>
+                  <div className="font-mono text-[12px] text-[#374151] break-all">{value}</div>
+                </div>
+              ))}
+              {selected.reason && (
+                <div className="rounded-lg bg-[#F9FAFB] px-3 py-2.5">
+                  <div className="text-[10px] font-medium uppercase tracking-wider text-[#9CA3AF] mb-1">Reason</div>
+                  <div className="text-[12px] text-[#374151]">{selected.reason}</div>
+                </div>
+              )}
+              {selected.failureReason && (
+                <div className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3 py-2.5">
+                  <div className="text-[10px] font-medium uppercase tracking-wider text-[#991B1B] mb-1">Failure Reason</div>
+                  <div className="text-[12px] text-[#991B1B]">{selected.failureReason}</div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

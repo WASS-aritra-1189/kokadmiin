@@ -218,7 +218,16 @@ function SchoolsPage() {
                     />
                   </td>
                   <td className="px-3 py-2">
-                    <div className="font-medium text-[#1F2937]">{school.name}</div>
+                    <div className="flex items-center gap-2">
+                      {school.logo ? (
+                        <img src={school.logo} alt={school.name} className="h-8 w-8 flex-shrink-0 rounded object-cover" />
+                      ) : (
+                        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded bg-gradient-to-br from-[#EEF2FF] to-[#C7D2FE] text-[11px] font-semibold text-[#4F46E5]">
+                          {school.name.split(" ").map((n: string) => n[0]).slice(0, 2).join("")}
+                        </div>
+                      )}
+                      <div className="font-medium text-[#1F2937]">{school.name}</div>
+                    </div>
                   </td>
                   <td className="px-3 py-2 text-[#4B5563]">{school.email || "—"}</td>
                   <td className="px-3 py-2 text-[#4B5563]">{school.phone || "—"}</td>
@@ -324,6 +333,16 @@ function SchoolsPage() {
 
             {/* Content */}
             <div className="p-6 space-y-6">
+              {/* Logo */}
+              {viewSchool.logo && (
+                <div className="flex items-center gap-4">
+                  <img src={viewSchool.logo} alt={viewSchool.name} className="h-20 w-20 rounded-lg object-cover border border-[#E5E7EB]" />
+                  <div>
+                    <div className="text-[11px] text-[#6B7280]">School Logo</div>
+                    <a href={viewSchool.logo} target="_blank" rel="noreferrer" className="mt-1 text-[12px] text-[#4F46E5] hover:underline break-all">{viewSchool.logo}</a>
+                  </div>
+                </div>
+              )}
               {/* Basic Information */}
               <div>
                 <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[#6B7280] mb-3">Basic Information</h3>
@@ -358,6 +377,15 @@ function SchoolsPage() {
                       <div>
                         <div className="text-[11px] text-[#6B7280]">Phone</div>
                         <div className="text-[13px] text-[#1F2937]">{viewSchool.phone}</div>
+                      </div>
+                    </div>
+                  )}
+                  {viewSchool.website && (
+                    <div className="flex items-start gap-3">
+                      <MapPin className="h-4 w-4 text-[#6B7280] mt-0.5 flex-shrink-0" />
+                      <div>
+                        <div className="text-[11px] text-[#6B7280]">Website</div>
+                        <a href={viewSchool.website} target="_blank" rel="noreferrer" className="text-[13px] text-[#4F46E5] hover:underline">{viewSchool.website}</a>
                       </div>
                     </div>
                   )}

@@ -8,6 +8,7 @@ export interface Banner {
   title?: string;
   image: string | null;
   imagePath: string | null;
+  linkUrl?: string | null;
   status: BannerStatus;
   createdAt: string;
   updatedAt: string;
@@ -43,19 +44,21 @@ export const bannerService = {
   getAll: (params: BannerQuery = {}) =>
     api.get<BannersResponse>("/banner", { params }).then(wrap),
 
-  create: (file: File, status: BannerStatus = "ACTIVE", title: string = "Banner") => {
+  create: (file: File, status: BannerStatus = "ACTIVE", title: string = "Banner", linkUrl?: string) => {
     const fd = new FormData();
     fd.append("file", file);
     fd.append("status", status);
     fd.append("title", title);
+    if (linkUrl?.trim()) fd.append("linkUrl", linkUrl.trim());
     return api.post("/banner", fd, { headers: { "Content-Type": "multipart/form-data" } }).then(wrapData);
   },
 
-  update: (id: string, file?: File, status?: BannerStatus, title?: string) => {
+  update: (id: string, file?: File, status?: BannerStatus, title?: string, linkUrl?: string) => {
     const fd = new FormData();
     if (file) fd.append("file", file);
     if (status) fd.append("status", status);
     if (title) fd.append("title", title);
+    fd.append("linkUrl", linkUrl?.trim() ?? "");
     return api.patch(`/banner/${id}`, fd, { headers: { "Content-Type": "multipart/form-data" } }).then(wrapData);
   },
 

@@ -27,4 +27,19 @@ export const authService = {
 
   refreshToken: (refreshToken: string) =>
     api.post<{ accessToken: string }>("/auth/refresh", { refreshToken }).then((r) => r.data),
+
+  forgotPinSendOtp: (loginId: string) =>
+    api.post("/auth/forgot-pin/send-otp", { loginId, role: "ROOT" }).then((r) => r.data),
+
+  forgotPinVerifyOtp: (loginId: string, otp: string) =>
+    api.post("/auth/forgot-pin/verify-otp", { loginId, role: "ROOT", otp }).then((r) => r.data),
+
+  forgotPinReset: (loginId: string, newPin: string, confirmPin: string) =>
+    api.post("/auth/forgot-pin/reset-pin", { loginId, role: "ROOT", newPin, confirmPin }).then((r) => r.data),
+
+  changePin: (currentPin: string, newPin: string, confirmPin: string) =>
+    api.post("/auth/change-pin", { currentPin, newPin, confirmPin }).then((r) => r.data),
+
+  directResetPin: (loginId: string, role: string, newPin: string, confirmPin: string) =>
+    api.post("/auth/direct-reset-pin", { loginId, role, newPin, confirmPin }).then((r) => r.data),
 };

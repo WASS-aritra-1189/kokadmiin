@@ -48,7 +48,7 @@ function DesignationsPage() {
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Users & Admin</div>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-tight text-[#111827]">Designations</h1>
+          <h1 className="text-[28px] font-semibold tracking-tight text-[#111827]">Roles</h1>
           <p className="mt-1 max-w-2xl text-[13px] text-[#6B7280]">Manage staff designations, descriptions, and active status for your admin workspace.</p>
         </div>
         <button
@@ -78,6 +78,7 @@ function DesignationsPage() {
           <table className="w-full text-[12px] table-auto">
             <thead className="bg-[#FAFAFB] text-[10px] uppercase tracking-wider text-[#6B7280]">
               <tr>
+                <th className="px-4 py-3 text-left w-10">#</th>
                 <th className="px-4 py-3 text-left">Name</th>
                 <th className="px-4 py-3 text-left">Description</th>
                 <th className="px-4 py-3 text-left">Status</th>
@@ -87,13 +88,14 @@ function DesignationsPage() {
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={5} className="px-4 py-10 text-center text-[#6B7280]">Loading...</td></tr>
+                <tr><td colSpan={6} className="px-4 py-10 text-center text-[#6B7280]">Loading...</td></tr>
               )}
               {!loading && items.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-10 text-center text-[#6B7280]">No designations found.</td></tr>
+                <tr><td colSpan={6} className="px-4 py-10 text-center text-[#6B7280]">No designations found.</td></tr>
               )}
-              {!loading && items.map((item) => (
+              {!loading && items.map((item, i) => (
                 <tr key={item.id} className="border-t border-[#F3F4F6] hover:bg-[#F9FAFB]">
+                  <td className="px-4 py-3 text-[#9CA3AF]">{(page - 1) * LIMIT + i + 1}</td>
                   <td className="px-4 py-3 font-semibold text-[#111827]">{item.name}</td>
                   <td className="px-4 py-3 text-[#6B7280]">{item.description || "—"}</td>
                   <td className="px-4 py-3">
@@ -170,6 +172,7 @@ function DesignationSheet({ item, onClose, onSaved }: { item: Designation | null
     status: item?.status ?? "ACTIVE",
   });
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const setField = (key: keyof DesignationPayload, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -185,7 +188,9 @@ function DesignationSheet({ item, onClose, onSaved }: { item: Designation | null
       }
       onSaved();
     } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? err?.message ?? "Unable to save designation.");
+      const msg = err?.response?.data?.message ?? err?.message ?? "Unable to save designation.";
+      toast.error(msg);
+      setError(msg);
     } finally {
       setSaving(false);
     }
@@ -209,7 +214,7 @@ function DesignationSheet({ item, onClose, onSaved }: { item: Designation | null
             )}
 
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#374151]">Designation name *</label>
+              <label className="mb-1 block text-[11px] font-medium text-[#374151]">Role name *</label>
               <input
                 required
                 value={form.name}

@@ -2,10 +2,11 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import {
   Eye, EyeOff, Lock, Mail, Sparkles, ArrowRight,
-  Boxes, TrendingUp, Truck,
+  Boxes, TrendingUp, Truck, KeyRound, ArrowLeft, CheckCircle2,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { login, clearError } from "@/store/slices/authSlice";
+import { authService } from "@/services/auth.service";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -25,6 +26,45 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [remember, setRemember] = useState(true);
+
+  // Forgot password state
+  const [fpMode, setFpMode] = useState(false);
+  const [fpCurrentPin, setFpCurrentPin] = useState("");
+  const [fpNewPin, setFpNewPin] = useState("");
+  const [fpConfirmPin, setFpConfirmPin] = useState("");
+  const [fpLoading, setFpLoading] = useState(false);
+  const [fpError, setFpError] = useState("");
+  const [fpDone, setFpDone] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+
+  function openFp() { setFpMode(true); }
+  function resetFp() {
+    setFpMode(false); setFpCurrentPin(""); setFpNewPin("");
+    setFpConfirmPin(""); setFpError(""); setFpDone(false);
+  }
+
+  async function handleFpChangePin(e: FormEvent) {
+    e.preventDefault();
+    if (fpNewPin !== fpConfirmPin) { setFpError("Passwords do not match."); return; }
+    setFpError(""); setFpLoading(true);
+    try {
+      const BASE = import.meta.env.VITE_API_URL ?? "";
+      const res = await fetch(`${BASE}/auth/change-pin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPin: fpCurrentPin, newPin: fpNewPin, confirmPin: fpConfirmPin }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = data?.data?.errors?.[0] ?? data?.message ?? `Error ${res.status}`;
+        setFpError(msg);
+        return;
+      }
+      setFpDone(true);
+    } catch (err: any) {
+      setFpError(err?.message ?? "Network error. Please try again.");
+    } finally { setFpLoading(false); }
+  }
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -52,78 +92,158 @@ function LoginPage() {
         </div>
 
         <div className="mx-auto mt-14 w-full max-w-[380px] lg:mt-24">
-          {error && (
-            <div className="mb-3 rounded-lg border border-[#FEE2E2] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">
-              {error}
-            </div>
-          )}
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-[10.5px] font-medium text-[#4F46E5]">
-            <Sparkles className="h-3 w-3" />
-            Staff workspace · v2.4
-          </div>
-          <h1 className="mt-3 text-[26px] font-semibold leading-tight tracking-tight text-[#0F172A]">
-            Welcome back.
-          </h1>
-          <p className="mt-1.5 text-[13px] text-[#6B7280]">
-            Sign in to manage inventory, orders and shipments.
-          </p>
 
-          <form onSubmit={onSubmit} className="mt-7 space-y-3.5">
+          {fpMode ? (
+            /* ── Forgot password panel ── */
             <div>
-              <label className="text-[11.5px] font-medium text-[#374151]">Phone / Email</label>
-              <div className="relative mt-1">
-                <Mail className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
-                <input
-                  type="text"
-                  required
-                  value={loginId}
-                  onChange={(e) => setLoginId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-white pl-8 pr-3 text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#EEF2FF]"
-                />
+              <button onClick={resetFp} className="mb-5 flex items-center gap-1.5 text-[12px] text-[#6B7280] hover:text-[#111827]">
+                <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
+              </button>
+
+              {fpDone ? (
+                <div className="flex flex-col items-center gap-3 py-6 text-center">
+                  <CheckCircle2 className="h-10 w-10 text-[#10B981]" />
+                  <p className="text-[15px] font-semibold text-[#0F172A]">Password changed!</p>
+                  <p className="text-[12px] text-[#6B7280]">Your password has been updated. You can now sign in with your new password.</p>
+                </div>
+              ) : (
+                <>
+                  <div className="mb-5">
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-[#4F46E5]">Reset password</p>
+                    <h2 className="mt-1 text-[22px] font-semibold text-[#0F172A]">Forgot your password?</h2>
+                    <p className="mt-1 text-[12px] text-[#6B7280]">
+                      Enter your current password to set a new one. If you've forgotten it, ask your ROOT administrator to reset it for you.
+                    </p>
+                  </div>
+
+                  {fpError && (
+                    <div className="mb-3 rounded-lg border border-[#FEE2E2] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">{fpError}</div>
+                  )}
+
+                  <form onSubmit={handleFpChangePin} className="space-y-3.5">
+                    <div>
+                      <label className="text-[11.5px] font-medium text-[#374151]">Current password</label>
+                      <div className="relative mt-1">
+                        <Lock className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
+                        <input type="password" required value={fpCurrentPin} onChange={(e) => setFpCurrentPin(e.target.value)}
+                          className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-white pl-8 pr-3 text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#EEF2FF]" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-[11.5px] font-medium text-[#374151]">New password</label>
+                      <div className="relative mt-1">
+                        <Lock className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
+                        <input type={showNewPw ? "text" : "password"} required minLength={4} value={fpNewPin} onChange={(e) => setFpNewPin(e.target.value)}
+                          className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-white pl-8 pr-9 text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#EEF2FF]" />
+                        <button type="button" onClick={() => setShowNewPw((v) => !v)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#9CA3AF] hover:bg-[#F3F4F6]">
+                          {showNewPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-[11.5px] font-medium text-[#374151]">Confirm new password</label>
+                      <input type="password" required minLength={4} value={fpConfirmPin} onChange={(e) => setFpConfirmPin(e.target.value)}
+                        className="mt-1 h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#EEF2FF]" />
+                    </div>
+                    <button type="submit" disabled={fpLoading}
+                      className="flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#111827] text-[13px] font-medium text-white hover:bg-[#1F2937] disabled:opacity-60">
+                      {fpLoading ? "Updating…" : "Change password"}
+                    </button>
+                  </form>
+
+                  <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-3">
+                    <p className="text-[11.5px] font-semibold text-[#374151]">Forgotten your current password?</p>
+                    <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                      Ask your ROOT administrator to reset it from the Staff management page inside the admin panel.
+                    </p>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            /* ── Sign in form ── */
+            <>
+              {error && (
+                <div className="mb-3 rounded-lg border border-[#FEE2E2] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">
+                  {error}
+                </div>
+              )}
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-[10.5px] font-medium text-[#4F46E5]">
+                <Sparkles className="h-3 w-3" />
+                Staff workspace · v2.4
               </div>
-            </div>
+              <h1 className="mt-3 text-[26px] font-semibold leading-tight tracking-tight text-[#0F172A]">
+                Welcome back.
+              </h1>
+              <p className="mt-1.5 text-[13px] text-[#6B7280]">
+                Sign in to manage inventory, orders and shipments.
+              </p>
 
-            <div>
-              <label className="text-[11.5px] font-medium text-[#374151]">Password</label>
-              <div className="relative mt-1">
-                <Lock className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
-                <input
-                  type={showPw ? "text" : "password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-white pl-8 pr-9 text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#EEF2FF]"
-                />
+              <form onSubmit={onSubmit} className="mt-7 space-y-3.5">
+                <div>
+                  <label className="text-[11.5px] font-medium text-[#374151]">Phone / Email</label>
+                  <div className="relative mt-1">
+                    <Mail className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
+                    <input
+                      type="text"
+                      required
+                      value={loginId}
+                      onChange={(e) => setLoginId(e.target.value)}
+                      className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-white pl-8 pr-3 text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#EEF2FF]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11.5px] font-medium text-[#374151]">Password</label>
+                    <button type="button" onClick={openFp}
+                      className="flex items-center gap-1 text-[11px] text-[#4F46E5] hover:underline">
+                      <KeyRound className="h-3 w-3" /> Forgot password?
+                    </button>
+                  </div>
+                  <div className="relative mt-1">
+                    <Lock className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
+                    <input
+                      type={showPw ? "text" : "password"}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-white pl-8 pr-9 text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#EEF2FF]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPw((v) => !v)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#374151]"
+                      aria-label={showPw ? "Hide password" : "Show password"}
+                    >
+                      {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    </button>
+                  </div>
+                </div>
+
+                <label className="flex items-center gap-2 pt-0.5 text-[11.5px] text-[#374151]">
+                  <input
+                    type="checkbox"
+                    checked={remember}
+                    onChange={(e) => setRemember(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-[#D1D5DB] text-[#4F46E5] focus:ring-[#4F46E5]"
+                  />
+                  Keep me signed in on this device
+                </label>
+
                 <button
-                  type="button"
-                  onClick={() => setShowPw((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#374151]"
-                  aria-label={showPw ? "Hide password" : "Show password"}
+                  type="submit"
+                  disabled={loading}
+                  className="group flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#111827] text-[13px] font-medium text-white shadow-sm transition hover:bg-[#1F2937] disabled:opacity-60"
                 >
-                  {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  {loading ? "Signing in…" : "Sign in to workspace"}
+                  <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                 </button>
-              </div>
-            </div>
-
-            <label className="flex items-center gap-2 pt-0.5 text-[11.5px] text-[#374151]">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-[#D1D5DB] text-[#4F46E5] focus:ring-[#4F46E5]"
-              />
-              Keep me signed in on this device
-            </label>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="group flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#111827] text-[13px] font-medium text-white shadow-sm transition hover:bg-[#1F2937] disabled:opacity-60"
-            >
-              {loading ? "Signing in…" : "Sign in to workspace"}
-              <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-            </button>
-          </form>
+              </form>
+            </>
+          )}
 
           <p className="mt-6 text-center text-[11px] text-[#9CA3AF]">
             By continuing you agree to the{" "}

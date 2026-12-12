@@ -43,10 +43,11 @@ function BooksPage() {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [tagFilter, setTagFilter] = useState<"" | "isNewRelease" | "isStaffPick" | "isBestSeller">("");
+  const [procurableFilter, setProcurableFilter] = useState<"" | "true" | "false">("");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [sheet, setSheet] = useState<{ open: boolean; book: BookItem | null }>({ open: false, book: null });
+  const [sheet, setSheet] = useState<{ open: boolean; bookId: string | null }>({ open: false, bookId: null });
   const [statusChange, setStatusChange] = useState<{ open: boolean; book: BookItem | null; newStatus: string }>({ open: false, book: null, newStatus: "" });
   const [viewBook, setViewBook] = useState<BookItem | null>(null);
   const [viewLoading, setViewLoading] = useState(false);
@@ -64,6 +65,7 @@ function BooksPage() {
       ...(tagFilter === "isNewRelease" ? { isNewRelease: true } : {}),
       ...(tagFilter === "isStaffPick" ? { isStaffPick: true } : {}),
       ...(tagFilter === "isBestSeller" ? { isBestSeller: true } : {}),
+      ...(procurableFilter !== "" ? { isProcurable: procurableFilter === "true" } : {}),
     }));
   };
 
@@ -80,7 +82,7 @@ function BooksPage() {
   }
 };
 
-  useEffect(() => { load(); }, [page, statusFilter, limit, tagFilter]);
+  useEffect(() => { load(); }, [page, statusFilter, limit, tagFilter, procurableFilter]);
 
   useEffect(() => {
     const t = setTimeout(() => { setPage(1); load(1, statusFilter, q); }, 400);
@@ -169,7 +171,7 @@ function BooksPage() {
             </div>
           </div>
           <button
-            onClick={() => setSheet({ open: true, book: null })}
+            onClick={() => setSheet({ open: true, bookId: null })}
             className="flex h-8 items-center gap-1.5 rounded-md bg-[#111827] px-2.5 text-[12px] font-medium text-white hover:bg-[#1F2937]"
           >
             <Plus className="h-3.5 w-3.5" />New book
@@ -210,6 +212,18 @@ function BooksPage() {
               <option value="isNewRelease">🆕 New Release</option>
               <option value="isStaffPick">★ Staff Pick</option>
               <option value="isBestSeller">🔥 Best Seller</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-1.5 text-[11px] text-[#6B7280]">
+            Procurable:
+            <select
+              value={procurableFilter}
+              onChange={(e) => { setProcurableFilter(e.target.value as typeof procurableFilter); setPage(1); }}
+              className="h-8 rounded-md border border-[#E5E7EB] bg-white px-2 text-[12px] text-[#111827] outline-none"
+            >
+              <option value="">All</option>
+              <option value="true">✅ Procurable</option>
+              <option value="false">❌ Not Procurable</option>
             </select>
           </label>
           <label className="flex items-center gap-1.5 text-[11px] text-[#6B7280]">
@@ -259,6 +273,7 @@ function BooksPage() {
                 <th className="px-3 py-2 text-left">Language</th>
                 <th className="px-3 py-2 text-right">MRP</th>
                 <th className="px-3 py-2 text-right">Price</th>
+                <th className="px-3 py-2 text-right">Discount %</th>
                 <th className="px-3 py-2 text-right">Stock</th>
                 <th className="px-3 py-2 text-left">Staff Pick</th>
                 <th className="px-3 py-2 text-left">New Release</th>
@@ -269,10 +284,10 @@ function BooksPage() {
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={12} className="px-3 py-8 text-center text-[12px] text-[#6B7280]">Loading…</td></tr>
+                <tr><td colSpan={13} className="px-3 py-8 text-center text-[12px] text-[#6B7280]">Loading…</td></tr>
               )}
               {!loading && items.length === 0 && (
-                <tr><td colSpan={12} className="px-3 py-8 text-center text-[12px] text-[#6B7280]">No books found.</td></tr>
+                <tr><td colSpan={13} className="px-3 py-8 text-center text-[12px] text-[#6B7280]">No books found.</td></tr>
               )}
               {!loading && items.map((b) => (
                 <tr key={b.id} className="border-b border-[#F3F4F6] last:border-0 hover:bg-[#FAFAF9]">
@@ -295,6 +310,15 @@ function BooksPage() {
                   <td className="px-3 py-2 text-[#4B5563]">{b.language?.name ?? "—"}</td>
                   <td className="px-3 py-2 text-right tabular-nums text-[#9CA3AF] line-through">{formatPrice(b.price, b.currency)}</td>
                   <td className="px-3 py-2 text-right font-medium tabular-nums">{formatPrice(b.discountPrice ?? b.price, b.currency)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">
+                    {(() => {
+                      const mrp = parseFloat(b.price as any);
+                      const sp = parseFloat(b.discountPrice as any);
+                      return !isNaN(mrp) && !isNaN(sp) && sp < mrp
+                        ? <span className="rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-medium text-[#166534]">{Math.round((mrp - sp) / mrp * 100)}%</span>
+                        : <span className="text-[#9CA3AF] text-[11px]">—</span>;
+                    })()}
+                  </td>
                   <td className={"px-3 py-2 text-right tabular-nums font-medium " + (b.quantity === 0 ? "text-[#EF4444]" : b.quantity <= 10 ? "text-[#F59E0B]" : "text-[#111827]")}>
                     {b.quantity}
                   </td>
@@ -340,7 +364,7 @@ function BooksPage() {
                         {b.status === "ACTIVE" ? "Deactivate" : "Activate"}
                       </button>
                       <button
-                        onClick={() => setSheet({ open: true, book: b })}
+                        onClick={() => setSheet({ open: true, bookId: b.id })}
                         className="rounded-md border border-[#E5E7EB] px-2 py-1 text-[11px] font-medium text-[#374151] hover:bg-[#F9FAFB]"
                       >
                         Edit
@@ -381,9 +405,9 @@ function BooksPage() {
 
       {sheet.open && (
         <BookSheet
-          book={sheet.book}
-          onClose={() => setSheet({ open: false, book: null })}
-          onSaved={() => { setSheet({ open: false, book: null }); load(); }}
+          bookId={sheet.bookId}
+          onClose={() => setSheet({ open: false, bookId: null })}
+          onSaved={() => { setSheet({ open: false, bookId: null }); load(); }}
         />
       )}
 
@@ -823,49 +847,28 @@ function BookDetailView({ book, onClose, loading }: BookDetailViewProps) {
 // ─── BookSheet ────────────────────────────────────────────────────────────────
 
 interface BookSheetProps {
-  book: BookItem | null;
+  bookId: string | null;  // null = new book
   onClose: () => void;
   onSaved: () => void;
 }
 
-function BookSheet({ book, onClose, onSaved }: BookSheetProps) {
+function BookSheet({ bookId, onClose, onSaved }: BookSheetProps) {
   const dispatch = useAppDispatch();
   const { saving, error } = useAppSelector((s) => s.books);
-  const isEdit = !!book;
+  const isEdit = !!bookId;
 
-  const [form, setForm] = useState<CreateBookPayload>(() =>
-    book
-      ? {
-          title: book.title,
-          authorId: book.authorId ?? "",
-          coAuthorIds: book.coAuthors?.map((a) => a.id) ?? [],
-          productCategoryId: book.productCategoryId ?? "",
-          publisherId: (book as any).publisherId ?? "",
-          boardId: book.boardId ?? "",
-          classId: book.classId ?? "",
-          subjectId: book.subjectId ?? "",
-          genreId: book.genreId ?? "",
-          languageId: book.languageId ?? "",
-          description: book.description ?? "",
-          publisher: book.publisher ?? "",
-          publishedYear: book.publishedYear ?? "",
-          pages: book.pages ?? undefined,
-          price: book.price ? parseFloat(book.price) : undefined,
-          discountPrice: book.discountPrice ? parseFloat(book.discountPrice) : undefined,
-          quantity: book.quantity,
-          weight: book.weight ?? 0.5,
-          isStaffPick: book.isStaffPick ?? false,
-          isNewRelease: book.isNewRelease ?? false,
-          newReleasePriority: book.newReleasePriority ?? null,
-          isBestSeller: book.isBestSeller ?? false,
-          bestSellerPriority: book.bestSellerPriority ?? null,
-          status: book.status,
-        }
-      : { ...EMPTY }
-  );
+  const [loadingBook, setLoadingBook] = useState(isEdit);
+  const [form, setForm] = useState<CreateBookPayload>({ ...EMPTY });
+  const [authorLabel, setAuthorLabel] = useState<string | undefined>(undefined);
+  const [publisherLabel, setPublisherLabel] = useState<string | undefined>(undefined);
 
   // Dropdowns
   const [authors, setAuthors] = useState<DropdownItem[]>([]);
+  const [authorPage, setAuthorPage] = useState(1);
+  const [authorTotal, setAuthorTotal] = useState(0);
+  const [authorLoading, setAuthorLoading] = useState(false);
+  const [authorSearch, setAuthorSearch] = useState("");
+  const [coAuthorSearch, setCoAuthorSearch] = useState("");
   const [categories, setCategories] = useState<DropdownItem[]>([]);
   const [genres, setGenres] = useState<DropdownItem[]>([]);
   const [languages, setLanguages] = useState<BookLanguage[]>([]);
@@ -873,28 +876,100 @@ function BookSheet({ book, onClose, onSaved }: BookSheetProps) {
   const [classes, setClasses] = useState<BookClass[]>([]);
   const [subjects, setSubjects] = useState<BookSubject[]>([]);
   const [publishers, setPublishers] = useState<DropdownItem[]>([]);
+  const [publisherPage, setPublisherPage] = useState(1);
+  const [publisherTotal, setPublisherTotal] = useState(0);
+  const [publisherLoading, setPublisherLoading] = useState(false);
+  const [publisherSearch, setPublisherSearch] = useState("");
 
   // Cover upload
-  const [coverPreview, setCoverPreview] = useState<string | null>(book?.coverImage ?? null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Insider images - extract URLs from BookInsiderImage objects
-  const [insiderImages, setInsiderImages] = useState<BookInsiderImage[]>(book?.insiderImages ?? []);
+  // Insider images
+  const [insiderImages, setInsiderImages] = useState<BookInsiderImage[]>([]);
   const [insiderFiles, setInsiderFiles] = useState<File[]>([]);
   const insiderFileRef = useRef<HTMLInputElement>(null);
   const [uploadingInsider, setUploadingInsider] = useState(false);
 
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  // Load book data from API when editing
   useEffect(() => {
-    catalogApi.authors().then((a) => {  setAuthors(a); });
-    catalogApi.productCategories().then((c) => {  setCategories(c); });
-    catalogApi.genres().then((g) => {  setGenres(g); });
-    catalogApi.languages().then((l) => {  setLanguages(l); });
-    catalogApi.boards().then((b) => {  setBoards(b); });
-    catalogApi.publishers().then((p) => {  setPublishers(p); });
+    if (!bookId) return;
+    setLoadingBook(true);
+    booksService.findOne(bookId).then((book: BookItem) => {
+      setForm({
+        title: book.title,
+        authorId: book.authorId ?? "",
+        coAuthorIds: book.coAuthors?.map((a: any) => a.id) ?? [],
+        productCategoryId: book.productCategoryId ?? "",
+        publisherId: (book as any).publisher?.id ?? (book as any).publisherId ?? "",
+        boardId: book.boardId ?? "",
+        classId: book.classId ?? "",
+        subjectId: book.subjectId ?? "",
+        genreId: book.genreId ?? "",
+        languageId: book.languageId ?? "",
+        description: book.description ?? "",
+        publisher: typeof book.publisher === "string" ? book.publisher : "",
+        publishedYear: book.publishedYear ?? "",
+        pages: book.pages ?? undefined,
+        price: book.price ? parseFloat(book.price as any) : undefined,
+        discountPrice: book.discountPrice ? parseFloat(book.discountPrice as any) : undefined,
+        quantity: book.quantity,
+        weight: book.weight ?? 0.5,
+        isStaffPick: book.isStaffPick ?? false,
+        isNewRelease: book.isNewRelease ?? false,
+        newReleasePriority: book.newReleasePriority ?? null,
+        isBestSeller: book.isBestSeller ?? false,
+        bestSellerPriority: book.bestSellerPriority ?? null,
+        status: book.status,
+      });
+      setCoverPreview(book.coverImage ?? null);
+      setInsiderImages(book.insiderImages ?? []);
+      setAuthorLabel((book as any).author?.name ?? undefined);
+      setPublisherLabel((book as any).publisher?.name ?? undefined);
+    }).catch(() => {}).finally(() => setLoadingBook(false));
+  }, [bookId]);
+
+  const loadMoreAuthors = async (page: number, search = authorSearch) => {
+    if (authorLoading) return;
+    setAuthorLoading(true);
+    const res = await catalogApi.authors(page, 20, search || undefined);
+    setAuthors((prev) => page === 1 ? res.items : [...prev, ...res.items]);
+    setAuthorTotal(res.total);
+    setAuthorPage(page);
+    setAuthorLoading(false);
+  };
+
+  const loadMorePublishers = async (page: number, search = publisherSearch) => {
+    if (publisherLoading) return;
+    setPublisherLoading(true);
+    const res = await catalogApi.publishers(page, 20, search || undefined);
+    setPublishers((prev) => page === 1 ? res.items : [...prev, ...res.items]);
+    setPublisherTotal(res.total);
+    setPublisherPage(page);
+    setPublisherLoading(false);
+  };
+
+  useEffect(() => {
+    loadMoreAuthors(1, "");
+    catalogApi.productCategories().then((c) => { setCategories(c); });
+    catalogApi.genres().then((g) => { setGenres(g); });
+    catalogApi.languages().then((l) => { setLanguages(l); });
+    catalogApi.boards().then((b) => { setBoards(b); });
+    loadMorePublishers(1, "");
   }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => loadMoreAuthors(1, authorSearch), 300);
+    return () => clearTimeout(t);
+  }, [authorSearch]);
+
+  useEffect(() => {
+    const t = setTimeout(() => loadMorePublishers(1, publisherSearch), 300);
+    return () => clearTimeout(t);
+  }, [publisherSearch]);
 
   // When board changes, load classes
   useEffect(() => {
@@ -946,7 +1021,7 @@ function BookSheet({ book, onClose, onSaved }: BookSheetProps) {
 
     let result: any;
     if (isEdit) {
-      result = await dispatch(updateBook({ id: book.id, data: payload }));
+      result = await dispatch(updateBook({ id: bookId!, data: payload }));
     } else {
       result = await dispatch(createBook(payload));
     }
@@ -957,16 +1032,16 @@ function BookSheet({ book, onClose, onSaved }: BookSheetProps) {
     }
 
     // Upload cover if selected (only possible after book exists)
-    const bookId = isEdit ? book.id : result.payload?.data?.id;
-    if (coverFile && bookId) {
-      try { await booksService.uploadCover(bookId, coverFile); } catch { /* non-fatal */ }
+    const savedBookId = isEdit ? bookId! : result.payload?.data?.id;
+    if (coverFile && savedBookId) {
+      try { await booksService.uploadCover(savedBookId, coverFile); } catch { /* non-fatal */ }
     }
 
     // Upload insider images if any (only for existing books)
-    if (insiderFiles.length > 0 && bookId) {
+    if (insiderFiles.length > 0 && savedBookId) {
       setUploadingInsider(true);
       try {
-        await booksService.uploadInsiderImages(bookId, insiderFiles);
+        await booksService.uploadInsiderImages(savedBookId, insiderFiles);
         setInsiderFiles([]);
       } catch (err) {
       }
@@ -978,7 +1053,7 @@ function BookSheet({ book, onClose, onSaved }: BookSheetProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={onClose}>
-      <div className="flex h-full w-full max-w-2xl flex-col bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex h-full w-full max-w-4xl flex-col bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3">
           <div>
@@ -992,23 +1067,47 @@ function BookSheet({ book, onClose, onSaved }: BookSheetProps) {
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
           <div className="flex-1 overflow-y-auto p-5 space-y-5">
 
-            {(submitError || error) && (
+            {loadingBook && (
+              <div className="flex items-center justify-center py-16">
+                <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#4F46E5] border-t-transparent" />
+              </div>
+            )}
+
+            {!loadingBook && (submitError || error) && (
               <div className="rounded-lg border border-[#FEE2E2] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">
                 {submitError || error}
               </div>
             )}
 
-            {/* Basic info */}
+            {!loadingBook && (<>
             <Section title="Basic Information">
               <Field label="Title *" full>
                 <input required value={form.title} onChange={(e) => set("title", e.target.value)} className={input()} placeholder="Book title" />
               </Field>
               <Field label="Author">
-                <Select value={form.authorId ?? ""} onChange={(v) => set("authorId", v)} options={authors} placeholder="Select author" />
+                <InfiniteSelect
+                  value={form.authorId ?? ""}
+                  onChange={(v) => set("authorId", v)}
+                  options={authors}
+                  total={authorTotal}
+                  loading={authorLoading}
+                  onLoadMore={() => loadMoreAuthors(authorPage + 1)}
+                  placeholder="Select author"
+                  initialLabel={authorLabel}
+                  search={authorSearch}
+                  onSearch={setAuthorSearch}
+                />
               </Field>
               <Field label="Co-Authors" full>
-                <div className="flex flex-wrap gap-1.5 min-h-8 rounded-md border border-[#E5E7EB] bg-white px-2 py-1.5">
-                  {authors.filter((a) => a.id !== form.authorId).map((a) => {
+                <div className="flex flex-col gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-2 py-1.5">
+                  <input
+                    value={coAuthorSearch}
+                    onChange={(e) => setCoAuthorSearch(e.target.value)}
+                    placeholder="Search co-authors…"
+                    className="h-7 w-full rounded border border-[#E5E7EB] px-2 text-[11px] outline-none focus:border-[#4F46E5]"
+                  />
+                  <div className="flex flex-wrap gap-1.5">
+                  {authors.filter((a) => a.id !== form.authorId && a.name.toLowerCase().includes(coAuthorSearch.toLowerCase())).map((a) => {
                     const selected = (form.coAuthorIds ?? []).includes(a.id);
                     return (
                       <button
@@ -1025,13 +1124,25 @@ function BookSheet({ book, onClose, onSaved }: BookSheetProps) {
                       </button>
                     );
                   })}
-                  {authors.filter((a) => a.id !== form.authorId).length === 0 && (
-                    <span className="text-[11px] text-[#9CA3AF]">No other authors available</span>
+                  {authors.filter((a) => a.id !== form.authorId && a.name.toLowerCase().includes(coAuthorSearch.toLowerCase())).length === 0 && (
+                    <span className="text-[11px] text-[#9CA3AF]">No authors found</span>
                   )}
+                  </div>
                 </div>
               </Field>
               <Field label="Publisher">
-                <Select value={form.publisherId ?? ""} onChange={(v) => set("publisherId", v)} options={publishers} placeholder="Select publisher" />
+                <InfiniteSelect
+                  value={form.publisherId ?? ""}
+                  onChange={(v) => set("publisherId", v)}
+                  options={publishers}
+                  total={publisherTotal}
+                  loading={publisherLoading}
+                  onLoadMore={() => loadMorePublishers(publisherPage + 1)}
+                  placeholder="Select publisher"
+                  initialLabel={publisherLabel}
+                  search={publisherSearch}
+                  onSearch={setPublisherSearch}
+                />
               </Field>
               <Field label="Published Year">
                 <input value={form.publishedYear ?? ""} onChange={(e) => set("publishedYear", e.target.value)} className={input()} placeholder="e.g. 2024" maxLength={4} />
@@ -1069,10 +1180,51 @@ function BookSheet({ book, onClose, onSaved }: BookSheetProps) {
             {/* Pricing & Inventory */}
             <Section title="Pricing & Inventory">
               <Field label="MRP (₹) *">
-                <input required type="number" min={0} step="0.01" value={form.price ?? ""} onChange={(e) => set("price", e.target.value ? parseFloat(e.target.value) : undefined)} className={input()} placeholder="499.00" />
+                <input
+                  required type="number" min={0} step="0.01"
+                  value={form.price ?? ""}
+                  onChange={(e) => {
+                    const mrp = e.target.value ? parseFloat(e.target.value) : undefined;
+                    set("price", mrp);
+                  }}
+                  className={input()} placeholder="499.00"
+                />
               </Field>
               <Field label="Selling Price (₹)">
-                <input type="number" min={0} step="0.01" value={form.discountPrice ?? ""} onChange={(e) => set("discountPrice", e.target.value ? parseFloat(e.target.value) : undefined)} className={input()} placeholder="399.00" />
+                <input
+                  type="number" min={0} step="0.01"
+                  value={form.discountPrice ?? ""}
+                  onChange={(e) => {
+                    const sp = e.target.value ? parseFloat(e.target.value) : undefined;
+                    set("discountPrice", sp);
+                  }}
+                  className={input()} placeholder="399.00"
+                />
+              </Field>
+              <Field label="Discount %">
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number" min={0} max={100} step="0.01"
+                    value={form.price && form.discountPrice && form.discountPrice < form.price
+                      ? parseFloat(((form.price - form.discountPrice) / form.price * 100).toFixed(2))
+                      : ""}
+                    onChange={(e) => {
+                      const pct = e.target.value ? parseFloat(e.target.value) : undefined;
+                      if (pct !== undefined && form.price) {
+                        set("discountPrice", parseFloat((form.price * (1 - pct / 100)).toFixed(2)));
+                      } else if (!e.target.value) {
+                        set("discountPrice", undefined);
+                      }
+                    }}
+                    className={input()}
+                    placeholder="e.g. 20"
+                  />
+                  {form.price && form.discountPrice && form.discountPrice < form.price && (
+                    <span className="shrink-0 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-medium text-[#166534]">
+                      {Math.round((form.price - form.discountPrice) / form.price * 100)}% off
+                    </span>
+                  )}
+                </div>
               </Field>
               <Field label="Stock Quantity">
                 <input type="number" min={0} value={form.quantity ?? 0} onChange={(e) => set("quantity", parseInt(e.target.value) || 0)} className={input()} />
@@ -1130,7 +1282,7 @@ function BookSheet({ book, onClose, onSaved }: BookSheetProps) {
 
             {/* Cover Image */}
             <Section title="Cover Image">
-              <div className="col-span-2 flex items-start gap-4">
+              <div className="col-span-3 flex items-start gap-4">
                 <div className="h-32 w-24 flex-shrink-0 overflow-hidden rounded-md border border-[#E5E7EB] bg-[#F9FAFB]">
                   {coverPreview
                     ? <img src={coverPreview} alt="cover" className="h-full w-full object-cover" />
@@ -1152,7 +1304,7 @@ function BookSheet({ book, onClose, onSaved }: BookSheetProps) {
 
             {/* Insider Images */}
             <Section title="Insider Images">
-              <div className="col-span-2 space-y-3">
+              <div className="col-span-3 space-y-3">
                 <button
                   type="button"
                   onClick={() => insiderFileRef.current?.click()}
@@ -1204,6 +1356,9 @@ function BookSheet({ book, onClose, onSaved }: BookSheetProps) {
               </div>
             </Section>
 
+          </>
+          )}
+
           </div>
 
           {/* Footer */}
@@ -1227,16 +1382,109 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <div>
       <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">{title}</div>
-      <div className="grid grid-cols-2 gap-3">{children}</div>
+      <div className="grid grid-cols-3 gap-3">{children}</div>
     </div>
   );
 }
 
 function Field({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
   return (
-    <div className={full ? "col-span-2" : ""}>
+    <div className={full ? "col-span-3" : ""}>
       <label className="mb-1 block text-[11px] font-medium text-[#374151]">{label}</label>
       {children}
+    </div>
+  );
+}
+
+function InfiniteSelect({ value, onChange, options, total, loading, onLoadMore, placeholder, initialLabel, search, onSearch }: {
+  value: string;
+  onChange: (v: string) => void;
+  options: { id: string; name: string }[];
+  total: number;
+  loading: boolean;
+  onLoadMore: () => void;
+  placeholder?: string;
+  initialLabel?: string;
+  search?: string;
+  onSearch?: (v: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const hasMore = options.length < total;
+  const selected = options.find((o) => o.id === value);
+  const displayLabel = selected?.name ?? (value && initialLabel ? initialLabel : undefined);
+
+  const handleScroll = () => {
+    const el = listRef.current;
+    if (!el || loading || !hasMore) return;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 20) onLoadMore();
+  };
+
+  useEffect(() => {
+    if (open && onSearch) setTimeout(() => searchRef.current?.focus(), 50);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className={input() + " flex items-center justify-between text-left"}
+      >
+        <span className={displayLabel ? "" : "text-[#9CA3AF]"}>{displayLabel ?? placeholder ?? "Select…"}</span>
+        <span className="ml-1 text-[#9CA3AF]">▾</span>
+      </button>
+      {open && (
+        <div className="absolute z-50 mt-1 w-full rounded-md border border-[#E5E7EB] bg-white shadow-lg">
+          {onSearch && (
+            <div className="border-b border-[#E5E7EB] px-2 py-1.5">
+              <input
+                ref={searchRef}
+                value={search ?? ""}
+                onChange={(e) => onSearch(e.target.value)}
+                placeholder="Search…"
+                className="h-7 w-full rounded border border-[#E5E7EB] px-2 text-[11px] outline-none focus:border-[#4F46E5]"
+              />
+            </div>
+          )}
+          <div
+            ref={listRef}
+            onScroll={handleScroll}
+            className="max-h-48 overflow-y-auto"
+          >
+            <div
+              onClick={() => { onChange(""); setOpen(false); }}
+              className="cursor-pointer px-2 py-1.5 text-[12px] text-[#9CA3AF] hover:bg-[#F9FAFB]"
+            >
+              {placeholder ?? "Select…"}
+            </div>
+            {options.map((o) => (
+              <div
+                key={o.id}
+                onClick={() => { onChange(o.id); setOpen(false); }}
+                className={"cursor-pointer px-2 py-1.5 text-[12px] hover:bg-[#F3F4F6] " +
+                  (o.id === value ? "bg-[#EEF2FF] text-[#4F46E5] font-medium" : "text-[#111827]")}
+              >
+                {o.name}
+              </div>
+            ))}
+            {loading && (
+              <div className="px-2 py-1.5 text-[11px] text-[#9CA3AF]">Loading…</div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

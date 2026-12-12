@@ -246,6 +246,7 @@ function UploadModal({ onClose, onUploaded }: {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [title, setTitle] = useState<string>("Banner");
+  const [linkUrl, setLinkUrl] = useState<string>("");
   const [status, setStatus] = useState<BannerStatus>("ACTIVE");
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -266,7 +267,7 @@ function UploadModal({ onClose, onUploaded }: {
     if (!file) { toast.error("Please select an image."); return; }
     setUploading(true);
     try {
-      const saved = await bannerService.create(file, status, title);
+      const saved = await bannerService.create(file, status, title, linkUrl);
       onUploaded(saved);
     } catch {
       toast.error("Upload failed. Please try again.");
@@ -327,6 +328,18 @@ function UploadModal({ onClose, onUploaded }: {
             />
           </div>
 
+          {/* Link URL */}
+          <div>
+            <label className="text-[11px] font-medium text-[#374151] mb-1 block">Link URL <span className="text-[#9CA3AF] font-normal">(optional)</span></label>
+            <input
+              type="text"
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-3 text-[13px] outline-none focus:border-[#4F46E5]"
+              placeholder="https://kokbooks.com/browse or /browse"
+            />
+          </div>
+
           {/* Status */}
           <div>
             <label className="text-[11px] font-medium text-[#374151] mb-1 block">Status</label>
@@ -368,6 +381,7 @@ function EditModal({ banner, onClose, onUpdated }: {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [title, setTitle] = useState<string>(banner.title || "Banner");
+  const [linkUrl, setLinkUrl] = useState<string>(banner.linkUrl || "");
   const [status, setStatus] = useState<BannerStatus>(banner.status);
   const [updating, setUpdating] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -388,7 +402,7 @@ function EditModal({ banner, onClose, onUpdated }: {
     e.preventDefault();
     setUpdating(true);
     try {
-      const updated = await bannerService.update(banner.id, file || undefined, status, title);
+      const updated = await bannerService.update(banner.id, file || undefined, status, title, linkUrl);
       onUpdated(updated);
     } catch {
       toast.error("Update failed. Please try again.");
@@ -461,6 +475,18 @@ function EditModal({ banner, onClose, onUpdated }: {
               onChange={(e) => setTitle(e.target.value)}
               className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-3 text-[13px] outline-none focus:border-[#4F46E5]"
               placeholder="Enter banner title"
+            />
+          </div>
+
+          {/* Link URL */}
+          <div>
+            <label className="text-[11px] font-medium text-[#374151] mb-1 block">Link URL <span className="text-[#9CA3AF] font-normal">(optional)</span></label>
+            <input
+              type="text"
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              className="h-9 w-full rounded-md border border-[#E5E7EB] bg-white px-3 text-[13px] outline-none focus:border-[#4F46E5]"
+              placeholder="https://kokbooks.com/browse or /browse"
             />
           </div>
 

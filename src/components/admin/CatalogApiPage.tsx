@@ -361,7 +361,7 @@ function CatalogSheet({ title, item, fields, defaultForm, createFn, updateFn, ex
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={onClose}>
-      <div className="flex h-full w-full max-w-md flex-col bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex h-full w-full max-w-2xl flex-col bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3">
           <div>
             <div className="text-[11px] uppercase tracking-wider text-[#6B7280]">{isEdit ? "Edit" : "New"} {title.replace(/s$/, "")}</div>
@@ -394,9 +394,9 @@ function CatalogSheet({ title, item, fields, defaultForm, createFn, updateFn, ex
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               {fields.map((f) => (
-                <div key={f.key} className={f.full || f.type === "textarea" ? "col-span-2" : ""}>
+                <div key={f.key} className={f.full || f.type === "textarea" ? "col-span-3" : ""}>
                   <label className="mb-1 block text-[11px] font-medium text-[#374151]">
                     {f.label}{f.required && " *"}
                   </label>

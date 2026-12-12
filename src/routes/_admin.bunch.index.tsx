@@ -434,24 +434,22 @@ function BunchSheet({ item, onClose, onSaved }: { item: Bunch | null; onClose: (
   const [bookSearch, setBookSearch] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const BOOKS_LIMIT = 20;
+
   const loadBooks = async (page = 1, append = false) => {
     if (booksLoading) return;
     setBooksLoading(true);
     try {
-      // When searching, use higher limit to search all books
-      const params: any = { status: 'ACTIVE', limit: bookSearch ? 1000 : 10, page };
-      if (bookSearch) {
-        params.search = bookSearch;
-      }
+      const params: any = { status: 'ACTIVE', limit: BOOKS_LIMIT, page };
+      if (bookSearch) params.search = bookSearch;
       const res = await api.get("/books", { params });
       const newBooks = (res.data as { data?: { data?: { id: string; title: string }[] } })?.data?.data ?? [];
-      
       if (append) {
         setBooks(prev => [...prev, ...newBooks.filter(b => !prev.some(pb => pb.id === b.id))]);
       } else {
         setBooks(newBooks);
       }
-      setBooksHasMore(newBooks.length === 10);
+      setBooksHasMore(newBooks.length === BOOKS_LIMIT);
       setBooksPage(page);
     } catch {
       // ignore
@@ -590,7 +588,7 @@ function BunchSheet({ item, onClose, onSaved }: { item: Bunch | null; onClose: (
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={onClose}>
-      <div className="flex h-full w-full max-w-lg flex-col bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex h-full w-full max-w-3xl flex-col bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3">
           <div>
             <div className="text-[11px] uppercase tracking-wider text-[#6B7280]">{isEdit ? "Edit bunch" : "New bunch"}</div>
@@ -603,8 +601,8 @@ function BunchSheet({ item, onClose, onSaved }: { item: Bunch | null; onClose: (
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
             {error && <div className="rounded-lg border border-[#FEE2E2] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">{error}</div>}
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2">
+            <div className="grid grid-cols-3 gap-3">
+              <div className="col-span-3">
                 <label className="mb-1 block text-[11px] font-medium text-[#374151]">Bunch name *</label>
                 <input required value={form.name} onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Class 10 CBSE Bundle" className={inp} />
               </div>
@@ -681,7 +679,7 @@ function BunchSheet({ item, onClose, onSaved }: { item: Bunch | null; onClose: (
                 <input required type="number" min="0" value={form.quantity} onChange={(e) => setForm(f => ({ ...f, quantity: e.target.value as any }))} className={inp} />
               </div>
               
-              <div className="col-span-2">
+              <div className="col-span-3">
                 <label className="mb-2 flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -701,7 +699,7 @@ function BunchSheet({ item, onClose, onSaved }: { item: Bunch | null; onClose: (
                   <option value="DEACTIVE">Deactive</option>
                 </select>
               </div>
-              <div className="col-span-2">
+              <div className="col-span-3">
                 <label className="mb-1 block text-[11px] font-medium text-[#374151]">Description</label>
                 <textarea rows={2} value={form.description} onChange={(e) => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Optional…" className="w-full rounded-md border border-[#E5E7EB] bg-white px-2 py-1.5 text-[12px] outline-none focus:border-[#4F46E5]" />
               </div>
@@ -759,7 +757,7 @@ function BunchSheet({ item, onClose, onSaved }: { item: Bunch | null; onClose: (
                     {booksLoading && books.length === 0 && (
                       <div className="p-3 text-center text-[11px] text-[#6B7280]">Loading...</div>
                     )}
-                    {books.filter(b => !form.bookIds.includes(b.id) && (!bookSearch || b.title.toLowerCase().includes(bookSearch.toLowerCase()))).map((book) => (
+                    {books.filter(b => !form.bookIds.includes(b.id)).map((book) => (
                       <div
                         key={book.id}
                         onClick={() => addBook(book.id)}
@@ -771,7 +769,7 @@ function BunchSheet({ item, onClose, onSaved }: { item: Bunch | null; onClose: (
                     {booksLoading && books.length > 0 && (
                       <div className="p-2 text-center text-[10px] text-[#6B7280]">Loading more...</div>
                     )}
-                    {!booksLoading && books.filter(b => !form.bookIds.includes(b.id) && (!bookSearch || b.title.toLowerCase().includes(bookSearch.toLowerCase()))).length === 0 && (
+                    {!booksLoading && books.filter(b => !form.bookIds.includes(b.id)).length === 0 && (
                       <div className="p-3 text-center text-[11px] text-[#9CA3AF]">No books found</div>
                     )}
                   </div>

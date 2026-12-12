@@ -142,7 +142,9 @@ function SupportTicketsPage() {
                   >
                     <td className="px-3 py-2 max-w-[260px]">
                       <div className="font-medium truncate">{t.subject}</div>
-                      <div className="text-[10px] text-[#6B7280] truncate">{t.accountId}</div>
+                      <div className="text-[10px] text-[#6B7280] truncate">
+                        {t.userName ?? t.accountId}{t.userPhone ? ` · ${t.userPhone}` : ""}
+                      </div>
                     </td>
                     <td className="px-3 py-2 text-[#4B5563]">{t.category}</td>
                     <td className="px-3 py-2">
@@ -303,7 +305,11 @@ function TicketDrawer({ ticket, onClose, onUpdated, onDeleted }: {
               <span className="text-[10px] text-[#9CA3AF]">{detail.category}</span>
             </div>
             <div className="mt-1.5 text-[15px] font-semibold leading-snug truncate">{detail.subject}</div>
-            <div className="mt-0.5 text-[11px] text-[#6B7280]">Account: {detail.accountId}</div>
+            <div className="mt-0.5 text-[11px] text-[#6B7280]">
+              {detail.userName && <span className="font-medium text-[#374151]">{detail.userName}</span>}
+              {detail.userPhone && <span> &middot; {detail.userPhone}</span>}
+              {!detail.userName && !detail.userPhone && <span>Account: {detail.accountId}</span>}
+            </div>
           </div>
           <button onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
             <X className="h-4 w-4" />

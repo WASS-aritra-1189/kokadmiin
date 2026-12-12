@@ -18,7 +18,7 @@ export const notificationsApi = {
     ),
 
   getUnreadCount: () =>
-    api.get<{ count: number }>("/notifications/me/unread-count"),
+    api.get<{ data: { unread: number } }>("/notifications/me/unread-count"),
 
   markAsRead: (id: string) =>
     api.patch(`/notifications/${id}/read`),

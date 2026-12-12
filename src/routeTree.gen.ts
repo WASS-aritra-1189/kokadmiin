@@ -58,9 +58,12 @@ import { Route as AdminSettingsCompanyRouteImport } from './routes/_admin.settin
 import { Route as AdminSettingsBackupRouteImport } from './routes/_admin.settings.backup'
 import { Route as AdminSchoolsCreateRouteImport } from './routes/_admin.schools.create'
 import { Route as AdminSchoolsClassesRouteImport } from './routes/_admin.schools.classes'
+import { Route as AdminReportsSoldAnalysisRouteImport } from './routes/_admin.reports.sold-analysis'
 import { Route as AdminReportsSalesRouteImport } from './routes/_admin.reports.sales'
 import { Route as AdminReportsRevenueRouteImport } from './routes/_admin.reports.revenue'
 import { Route as AdminReportsInventoryRouteImport } from './routes/_admin.reports.inventory'
+import { Route as AdminReportsErpPushPayloadsRouteImport } from './routes/_admin.reports.erp-push-payloads'
+import { Route as AdminReportsErpLogsRouteImport } from './routes/_admin.reports.erp-logs'
 import { Route as AdminPaymentsRefundsRouteImport } from './routes/_admin.payments.refunds'
 import { Route as AdminPaymentsCodRouteImport } from './routes/_admin.payments.cod'
 import { Route as AdminOrdersReturnsRouteImport } from './routes/_admin.orders.returns'
@@ -377,6 +380,12 @@ const AdminSchoolsClassesRoute = AdminSchoolsClassesRouteImport.update({
   path: '/schools/classes',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminReportsSoldAnalysisRoute =
+  AdminReportsSoldAnalysisRouteImport.update({
+    id: '/reports/sold-analysis',
+    path: '/reports/sold-analysis',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminReportsSalesRoute = AdminReportsSalesRouteImport.update({
   id: '/reports/sales',
   path: '/reports/sales',
@@ -390,6 +399,17 @@ const AdminReportsRevenueRoute = AdminReportsRevenueRouteImport.update({
 const AdminReportsInventoryRoute = AdminReportsInventoryRouteImport.update({
   id: '/reports/inventory',
   path: '/reports/inventory',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReportsErpPushPayloadsRoute =
+  AdminReportsErpPushPayloadsRouteImport.update({
+    id: '/reports/erp-push-payloads',
+    path: '/reports/erp-push-payloads',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminReportsErpLogsRoute = AdminReportsErpLogsRouteImport.update({
+  id: '/reports/erp-logs',
+  path: '/reports/erp-logs',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminPaymentsRefundsRoute = AdminPaymentsRefundsRouteImport.update({
@@ -807,9 +827,12 @@ export interface FileRoutesByFullPath {
   '/orders/returns': typeof AdminOrdersReturnsRoute
   '/payments/cod': typeof AdminPaymentsCodRoute
   '/payments/refunds': typeof AdminPaymentsRefundsRoute
+  '/reports/erp-logs': typeof AdminReportsErpLogsRoute
+  '/reports/erp-push-payloads': typeof AdminReportsErpPushPayloadsRoute
   '/reports/inventory': typeof AdminReportsInventoryRoute
   '/reports/revenue': typeof AdminReportsRevenueRoute
   '/reports/sales': typeof AdminReportsSalesRoute
+  '/reports/sold-analysis': typeof AdminReportsSoldAnalysisRoute
   '/schools/classes': typeof AdminSchoolsClassesRoute
   '/schools/create': typeof AdminSchoolsCreateRoute
   '/settings/backup': typeof AdminSettingsBackupRoute
@@ -925,9 +948,12 @@ export interface FileRoutesByTo {
   '/orders/returns': typeof AdminOrdersReturnsRoute
   '/payments/cod': typeof AdminPaymentsCodRoute
   '/payments/refunds': typeof AdminPaymentsRefundsRoute
+  '/reports/erp-logs': typeof AdminReportsErpLogsRoute
+  '/reports/erp-push-payloads': typeof AdminReportsErpPushPayloadsRoute
   '/reports/inventory': typeof AdminReportsInventoryRoute
   '/reports/revenue': typeof AdminReportsRevenueRoute
   '/reports/sales': typeof AdminReportsSalesRoute
+  '/reports/sold-analysis': typeof AdminReportsSoldAnalysisRoute
   '/schools/classes': typeof AdminSchoolsClassesRoute
   '/schools/create': typeof AdminSchoolsCreateRoute
   '/settings/backup': typeof AdminSettingsBackupRoute
@@ -1046,9 +1072,12 @@ export interface FileRoutesById {
   '/_admin/orders/returns': typeof AdminOrdersReturnsRoute
   '/_admin/payments/cod': typeof AdminPaymentsCodRoute
   '/_admin/payments/refunds': typeof AdminPaymentsRefundsRoute
+  '/_admin/reports/erp-logs': typeof AdminReportsErpLogsRoute
+  '/_admin/reports/erp-push-payloads': typeof AdminReportsErpPushPayloadsRoute
   '/_admin/reports/inventory': typeof AdminReportsInventoryRoute
   '/_admin/reports/revenue': typeof AdminReportsRevenueRoute
   '/_admin/reports/sales': typeof AdminReportsSalesRoute
+  '/_admin/reports/sold-analysis': typeof AdminReportsSoldAnalysisRoute
   '/_admin/schools/classes': typeof AdminSchoolsClassesRoute
   '/_admin/schools/create': typeof AdminSchoolsCreateRoute
   '/_admin/settings/backup': typeof AdminSettingsBackupRoute
@@ -1167,9 +1196,12 @@ export interface FileRouteTypes {
     | '/orders/returns'
     | '/payments/cod'
     | '/payments/refunds'
+    | '/reports/erp-logs'
+    | '/reports/erp-push-payloads'
     | '/reports/inventory'
     | '/reports/revenue'
     | '/reports/sales'
+    | '/reports/sold-analysis'
     | '/schools/classes'
     | '/schools/create'
     | '/settings/backup'
@@ -1285,9 +1317,12 @@ export interface FileRouteTypes {
     | '/orders/returns'
     | '/payments/cod'
     | '/payments/refunds'
+    | '/reports/erp-logs'
+    | '/reports/erp-push-payloads'
     | '/reports/inventory'
     | '/reports/revenue'
     | '/reports/sales'
+    | '/reports/sold-analysis'
     | '/schools/classes'
     | '/schools/create'
     | '/settings/backup'
@@ -1405,9 +1440,12 @@ export interface FileRouteTypes {
     | '/_admin/orders/returns'
     | '/_admin/payments/cod'
     | '/_admin/payments/refunds'
+    | '/_admin/reports/erp-logs'
+    | '/_admin/reports/erp-push-payloads'
     | '/_admin/reports/inventory'
     | '/_admin/reports/revenue'
     | '/_admin/reports/sales'
+    | '/_admin/reports/sold-analysis'
     | '/_admin/schools/classes'
     | '/_admin/schools/create'
     | '/_admin/settings/backup'
@@ -1808,6 +1846,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSchoolsClassesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/reports/sold-analysis': {
+      id: '/_admin/reports/sold-analysis'
+      path: '/reports/sold-analysis'
+      fullPath: '/reports/sold-analysis'
+      preLoaderRoute: typeof AdminReportsSoldAnalysisRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/reports/sales': {
       id: '/_admin/reports/sales'
       path: '/reports/sales'
@@ -1827,6 +1872,20 @@ declare module '@tanstack/react-router' {
       path: '/reports/inventory'
       fullPath: '/reports/inventory'
       preLoaderRoute: typeof AdminReportsInventoryRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/reports/erp-push-payloads': {
+      id: '/_admin/reports/erp-push-payloads'
+      path: '/reports/erp-push-payloads'
+      fullPath: '/reports/erp-push-payloads'
+      preLoaderRoute: typeof AdminReportsErpPushPayloadsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/reports/erp-logs': {
+      id: '/_admin/reports/erp-logs'
+      path: '/reports/erp-logs'
+      fullPath: '/reports/erp-logs'
+      preLoaderRoute: typeof AdminReportsErpLogsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/payments/refunds': {
@@ -2376,9 +2435,12 @@ interface AdminRouteChildren {
   AdminOrdersReturnsRoute: typeof AdminOrdersReturnsRoute
   AdminPaymentsCodRoute: typeof AdminPaymentsCodRoute
   AdminPaymentsRefundsRoute: typeof AdminPaymentsRefundsRoute
+  AdminReportsErpLogsRoute: typeof AdminReportsErpLogsRoute
+  AdminReportsErpPushPayloadsRoute: typeof AdminReportsErpPushPayloadsRoute
   AdminReportsInventoryRoute: typeof AdminReportsInventoryRoute
   AdminReportsRevenueRoute: typeof AdminReportsRevenueRoute
   AdminReportsSalesRoute: typeof AdminReportsSalesRoute
+  AdminReportsSoldAnalysisRoute: typeof AdminReportsSoldAnalysisRoute
   AdminSchoolsClassesRoute: typeof AdminSchoolsClassesRoute
   AdminSchoolsCreateRoute: typeof AdminSchoolsCreateRoute
   AdminSettingsBackupRoute: typeof AdminSettingsBackupRoute
@@ -2489,9 +2551,12 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminOrdersReturnsRoute: AdminOrdersReturnsRoute,
   AdminPaymentsCodRoute: AdminPaymentsCodRoute,
   AdminPaymentsRefundsRoute: AdminPaymentsRefundsRoute,
+  AdminReportsErpLogsRoute: AdminReportsErpLogsRoute,
+  AdminReportsErpPushPayloadsRoute: AdminReportsErpPushPayloadsRoute,
   AdminReportsInventoryRoute: AdminReportsInventoryRoute,
   AdminReportsRevenueRoute: AdminReportsRevenueRoute,
   AdminReportsSalesRoute: AdminReportsSalesRoute,
+  AdminReportsSoldAnalysisRoute: AdminReportsSoldAnalysisRoute,
   AdminSchoolsClassesRoute: AdminSchoolsClassesRoute,
   AdminSchoolsCreateRoute: AdminSchoolsCreateRoute,
   AdminSettingsBackupRoute: AdminSettingsBackupRoute,

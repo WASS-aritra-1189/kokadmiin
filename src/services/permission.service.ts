@@ -34,7 +34,7 @@ export const accountPermissionService = {
     api.get(`/account-permissions/${accountId}`).then(wrap),
 
   getCurrentUser: () =>
-    api.get("/account-permissions/my-permissions").then(wrap),
+    api.get("/account-permissions/my-menus").then(wrap),
 
   update: (permissions: { menuId: string; permissionId: string; status: boolean }[]) =>
     api.patch("/account-permissions", { permissions }).then(wrap),

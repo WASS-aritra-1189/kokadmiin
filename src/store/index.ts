@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import authReducer, { hydrateAuth } from "./slices/authSlice";
 import booksReducer from "./slices/booksSlice";
 import ordersReducer from "./slices/ordersSlice";
+import permissionsReducer from "./slices/permissionsSlice";
 
 export function makeStore() {
   const s = configureStore({
@@ -10,6 +11,7 @@ export function makeStore() {
       auth: authReducer,
       books: booksReducer,
       orders: ordersReducer,
+      permissions: permissionsReducer,
     },
   });
   if (typeof window !== "undefined") s.dispatch(hydrateAuth());

@@ -79,6 +79,7 @@ export interface BooksQuery {
   isNewRelease?: boolean;
   isStaffPick?: boolean;
   isBestSeller?: boolean;
+  isProcurable?: boolean;
 }
 
 export interface CreateBookPayload {
@@ -149,69 +150,34 @@ export const booksService = {
   getBook: (id: string) => api.get(`/books/${id}`).then(wrapSingle), // Alias for findOne
 };
 
-const logDrop = (key: string, raw: any, result: any[]) => {
-  console.group(`[catalogApi] ${key}`);
-  console.log("raw response:", raw);
-  console.log("raw.data:", raw?.data);
-  console.log("extracted array:", result);
-  console.log("count:", result.length);
-  console.groupEnd();
-};
-
 export const catalogApi = {
-  authors: () =>
-    api.get("/authors/active").then((r) => {
-      const result = r.data?.data ?? [];
-      logDrop("authors", r.data, result);
-      return result;
-    }).catch((e) => { console.error("[catalogApi] authors ERROR", e.response?.status, e.response?.data); return []; }),
+  authors: (page = 1, limit = 20, search?: string) =>
+    api.get("/authors", { params: { page, limit, ...(search ? { search } : {}) } }).then((r) => {
+      const d = r.data?.data;
+      return { items: d?.data ?? [], total: d?.total ?? 0 };
+    }).catch((e) => { console.error("[catalogApi] authors ERROR", e.response?.status, e.response?.data); return { items: [], total: 0 }; }),
 
   productCategories: () =>
-    api.get("/product-categories/active").then((r) => {
-      const result = r.data?.data ?? [];
-      logDrop("productCategories", r.data, result);
-      return result;
-    }).catch((e) => { console.error("[catalogApi] productCategories ERROR", e.response?.status, e.response?.data); return []; }),
+    api.get("/product-categories/active").then((r) => r.data?.data ?? []).catch(() => []),
 
   genres: () =>
-    api.get("/genres/active").then((r) => {
-      const result = r.data?.data ?? [];
-      logDrop("genres", r.data, result);
-      return result;
-    }).catch((e) => { console.error("[catalogApi] genres ERROR", e.response?.status, e.response?.data); return []; }),
+    api.get("/genres/active").then((r) => r.data?.data ?? []).catch(() => []),
 
   languages: () =>
-    api.get("/languages/active").then((r) => {
-      const result = r.data?.data ?? [];
-      logDrop("languages", r.data, result);
-      return result;
-    }).catch((e) => { console.error("[catalogApi] languages ERROR", e.response?.status, e.response?.data); return []; }),
+    api.get("/languages/active").then((r) => r.data?.data ?? []).catch(() => []),
 
   boards: () =>
-    api.get("/boards/active").then((r) => {
-      const result = r.data?.data ?? [];
-      logDrop("boards", r.data, result);
-      return result;
-    }).catch((e) => { console.error("[catalogApi] boards ERROR", e.response?.status, e.response?.data); return []; }),
+    api.get("/boards/active").then((r) => r.data?.data ?? []).catch(() => []),
 
   classesByBoard: (boardId: string) =>
-    api.get(`/school-classes/by-board/${boardId}`).then((r) => {
-      const result = r.data?.data ?? [];
-      logDrop(`classesByBoard(${boardId})`, r.data, result);
-      return result;
-    }).catch((e) => { console.error("[catalogApi] classesByBoard ERROR", e.response?.status, e.response?.data); return []; }),
+    api.get(`/school-classes/by-board/${boardId}`).then((r) => r.data?.data ?? []).catch(() => []),
 
   subjectsByBoardClass: (boardId: string, classId: string) =>
-    api.get(`/subjects/by-board-class/${boardId}/${classId}`).then((r) => {
-      const result = r.data?.data ?? [];
-      logDrop(`subjectsByBoardClass(${boardId},${classId})`, r.data, result);
-      return result;
-    }).catch((e) => { console.error("[catalogApi] subjectsByBoardClass ERROR", e.response?.status, e.response?.data); return []; }),
+    api.get(`/subjects/by-board-class/${boardId}/${classId}`).then((r) => r.data?.data ?? []).catch(() => []),
 
-  publishers: () =>
-    api.get("/publishers/public").then((r) => {
-      const result = r.data?.data ?? [];
-      logDrop("publishers", r.data, result);
-      return result;
-    }).catch((e) => { console.error("[catalogApi] publishers ERROR", e.response?.status, e.response?.data); return []; }),
+  publishers: (page = 1, limit = 20, search?: string) =>
+    api.get("/publishers", { params: { page, limit, ...(search ? { search } : {}) } }).then((r) => {
+      const d = r.data?.data;
+      return { items: d?.data ?? [], total: d?.total ?? 0 };
+    }).catch((e) => { console.error("[catalogApi] publishers ERROR", e.response?.status, e.response?.data); return { items: [], total: 0 }; }),
 };

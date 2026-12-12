@@ -66,6 +66,7 @@ function MenusPage() {
           <table className="w-full text-[12px] table-auto">
             <thead className="bg-[#FAFAFB] text-[10px] uppercase tracking-wider text-[#6B7280]">
               <tr>
+                <th className="px-4 py-3 text-left w-10">#</th>
                 <th className="px-4 py-3 text-left">Name</th>
                 <th className="px-4 py-3 text-left">Title</th>
                 <th className="px-4 py-3 text-left">Description</th>
@@ -75,13 +76,14 @@ function MenusPage() {
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={5} className="px-4 py-10 text-center text-[#6B7280]">Loading...</td></tr>
+                <tr><td colSpan={6} className="px-4 py-10 text-center text-[#6B7280]">Loading...</td></tr>
               )}
               {!loading && items.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-10 text-center text-[#6B7280]">No menus found.</td></tr>
+                <tr><td colSpan={6} className="px-4 py-10 text-center text-[#6B7280]">No menus found.</td></tr>
               )}
-              {!loading && items.map((item) => (
+              {!loading && items.map((item, i) => (
                 <tr key={item.id} className="border-t border-[#F3F4F6] hover:bg-[#F9FAFB]">
+                  <td className="px-4 py-3 text-[#9CA3AF]">{(page - 1) * LIMIT + i + 1}</td>
                   <td className="px-4 py-3 font-semibold text-[#111827]">{item.name}</td>
                   <td className="px-4 py-3 text-[#6B7280]">{item.title}</td>
                   <td className="px-4 py-3 text-[#6B7280]">{item.description || "—"}</td>

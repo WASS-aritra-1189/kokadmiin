@@ -16,6 +16,8 @@ export interface TicketReply {
 export interface SupportTicket {
   id: string;
   accountId: string;
+  userName?: string | null;
+  userPhone?: string | null;
   subject: string;
   description: string;
   category: TicketCategory;

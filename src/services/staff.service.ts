@@ -40,6 +40,8 @@ export type StaffDetail = {
   skills?: string[];
   accountId: string;
   designationId?: string;
+  designationIds?: string[];
+  designations?: Array<{ id: string; name: string }>;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -54,6 +56,7 @@ export type StaffPayload = {
   salary?: number;
   accountId: string;
   designationId?: string;
+  designationIds?: string[];
 };
 
 export type CreateStaffWithAccountPayload = {
@@ -82,6 +85,7 @@ export type CreateStaffWithAccountPayload = {
   joiningDate?: string;
   salary?: number;
   designationId: string;
+  designationIds?: string[];
 };
 
 export type StaffListResponse = {
@@ -109,4 +113,7 @@ export const staffService = {
 
   getProfile: () =>
     api.get("/staff-details/profile").then(wrap),
+
+  updateStatus: (accountId: string, status: "ACTIVE" | "DEACTIVE") =>
+    api.patch(`/accounts/${accountId}/status/${status}`).then(wrap),
 };

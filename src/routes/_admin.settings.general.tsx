@@ -13,7 +13,7 @@ function GeneralSettings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [setting, setSetting] = useState<Setting | null>(null);
-  
+
   const [formData, setFormData] = useState({
     title: "",
     email: "",
@@ -120,15 +120,15 @@ function GeneralSettings() {
       description="Workspace identity, regional defaults, and admin behavior across the bookstore backoffice."
       actions={
         <>
-          <button 
+          <button aria-busy={saving}
             className="h-8 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB]"
             onClick={loadSettings}
             disabled={saving}
           >
             Discard
           </button>
-          <button 
-            className="h-8 rounded-md bg-[#111827] px-3 text-[12px] font-medium text-white hover:bg-[#1F2937] disabled:opacity50"
+          <button aria-busy={saving}
+            className="h-8 rounded-md bg-[#353583] px-3 text-[12px] font-medium text-white hover:bg-[#292966] disabled:opacity50"
             onClick={handleSave}
             disabled={saving}
           >
@@ -139,24 +139,24 @@ function GeneralSettings() {
     >
       <Section title="Workspace" description="Public name, admin domain, and default language.">
         <Field label="Workspace name">
-          <TextInput 
-            value={formData.title} 
+          <TextInput
+            value={formData.title}
             onChange={(e) => updateField("title", e.target.value)}
-            placeholder="Store name" 
+            placeholder="Store name"
           />
         </Field>
         <Field label="Ecommerce URL" hint="Public storefront URL">
-          <TextInput 
-            value={formData.ecommerceUrl} 
+          <TextInput
+            value={formData.ecommerceUrl}
             onChange={(e) => updateField("ecommerceUrl", e.target.value)}
-            placeholder="https://shop.example.com" 
+            placeholder="https://shop.example.com"
           />
         </Field>
         <Field label="Admin URL" hint="Where staff sign in and manage the store.">
-          <TextInput 
-            value={formData.adminUrl} 
+          <TextInput
+            value={formData.adminUrl}
             onChange={(e) => updateField("adminUrl", e.target.value)}
-            placeholder="https://admin.example.com" 
+            placeholder="https://admin.example.com"
           />
         </Field>
         <Field label="Default language" cols={2}>
@@ -175,31 +175,31 @@ function GeneralSettings() {
 
       <Section title="Domain Settings" description="Configure your domain URLs.">
         <Field label="Main Domain">
-          <TextInput 
-            value={formData.domain} 
+          <TextInput
+            value={formData.domain}
             onChange={(e) => updateField("domain", e.target.value)}
-            placeholder="example.com" 
+            placeholder="example.com"
           />
         </Field>
         <Field label="User Domain" hint="Customer-facing domain">
-          <TextInput 
-            value={formData.userDomain} 
+          <TextInput
+            value={formData.userDomain}
             onChange={(e) => updateField("userDomain", e.target.value)}
-            placeholder="https://example.com" 
+            placeholder="https://example.com"
           />
         </Field>
         <Field label="Admin Domain">
-          <TextInput 
-            value={formData.adminDomain} 
+          <TextInput
+            value={formData.adminDomain}
             onChange={(e) => updateField("adminDomain", e.target.value)}
-            placeholder="https://admin.example.com" 
+            placeholder="https://admin.example.com"
           />
         </Field>
         <Field label="Mobile Domain">
-          <TextInput 
-            value={formData.mobileDomain} 
+          <TextInput
+            value={formData.mobileDomain}
             onChange={(e) => updateField("mobileDomain", e.target.value)}
-            placeholder="https://m.example.com" 
+            placeholder="https://m.example.com"
           />
         </Field>
       </Section>
@@ -238,57 +238,57 @@ function GeneralSettings() {
 
       <Section title="Company Details" description="Company information for invoices and legal documents.">
         <Field label="Company Name">
-          <TextInput 
-            value={formData.companyName} 
+          <TextInput
+            value={formData.companyName}
             onChange={(e) => updateField("companyName", e.target.value)}
-            placeholder="Company Name" 
+            placeholder="Company Name"
           />
         </Field>
         <Field label="Email">
-          <TextInput 
+          <TextInput
             type="email"
-            value={formData.email} 
+            value={formData.email}
             onChange={(e) => updateField("email", e.target.value)}
-            placeholder="company@example.com" 
+            placeholder="company@example.com"
           />
         </Field>
         <Field label="Phone">
-          <TextInput 
-            value={formData.companyPhone} 
+          <TextInput
+            value={formData.companyPhone}
             onChange={(e) => updateField("companyPhone", e.target.value)}
-            placeholder="+91 9876543210" 
+            placeholder="+91 9876543210"
           />
         </Field>
         <Field label="GSTIN">
-          <TextInput 
-            value={formData.companyGstin} 
+          <TextInput
+            value={formData.companyGstin}
             onChange={(e) => updateField("companyGstin", e.target.value)}
-            placeholder="27AABCU9603R1ZM" 
+            placeholder="27AABCU9603R1ZM"
           />
         </Field>
         <Field label="Address">
-          <TextArea 
-            value={formData.companyAddress} 
+          <TextArea
+            value={formData.companyAddress}
             onChange={(e) => updateField("companyAddress", e.target.value)}
-            placeholder="Company address" 
+            placeholder="Company address"
           />
         </Field>
         <Field label="City">
-          <TextInput 
-            value={formData.companyCity} 
+          <TextInput
+            value={formData.companyCity}
             onChange={(e) => updateField("companyCity", e.target.value)}
-            placeholder="Mumbai" 
+            placeholder="Mumbai"
           />
         </Field>
       </Section>
 
       <Section title="Shipping" description="Configure shipping charges and thresholds.">
         <Field label="Free Shipping Amount" hint="Order amount above which shipping is free">
-          <TextInput 
+          <TextInput
             type="number"
-            value={formData.freeShippingAmount} 
+            value={formData.freeShippingAmount}
             onChange={(e) => updateField("freeShippingAmount", e.target.value)}
-            placeholder="499" 
+            placeholder="499"
           />
         </Field>
       </Section>

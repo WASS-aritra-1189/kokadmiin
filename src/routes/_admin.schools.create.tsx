@@ -53,7 +53,7 @@ function SchoolCreatePage() {
       </button>
 
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Schools</div>
-      <h1 className="text-[22px] font-semibold tracking-tight">New School</h1>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">New School</h1>
       <p className="mt-1 mb-6 text-[13px] text-[#6B7280]">Add a new school to the system.</p>
 
       <form onSubmit={handleSubmit} className="rounded-lg border border-[#E5E7EB] bg-white p-6 space-y-5">
@@ -183,10 +183,10 @@ function SchoolCreatePage() {
           >
             Cancel
           </button>
-          <button
+          <button aria-busy={saving}
             type="submit"
             disabled={saving}
-            className="flex h-9 items-center gap-1.5 rounded-md bg-[#111827] px-4 text-[12px] font-medium text-white hover:bg-[#1F2937] disabled:opacity-60"
+            className="flex h-9 items-center gap-1.5 rounded-md bg-[#353583] px-4 text-[12px] font-medium text-white hover:bg-[#292966] disabled:opacity-60"
           >
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
             {saving ? "Creating…" : "Create School"}

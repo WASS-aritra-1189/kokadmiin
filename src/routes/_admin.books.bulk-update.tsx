@@ -13,9 +13,9 @@ function BulkUpdatePage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Books</div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Bulk update</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Bulk update</h1>
           <p className="mt-1 max-w-2xl text-[13px] text-[#6B7280]">Apply a single change to hundreds of SKUs at once — price adjustments, stock resets, category moves and status changes.</p>
         </div>
       </div>
@@ -79,7 +79,7 @@ function BulkUpdatePage() {
               <div className="text-[13px] font-semibold">Change preview</div>
               <div className="text-[11px] text-[#6B7280]">Showing 6 of 218 affected SKUs. Values are calculated live.</div>
             </div>
-            <button className="h-8 rounded-md bg-[#111827] px-3 text-[12px] font-medium text-white">Apply to 218 titles →</button>
+            <button className="h-8 rounded-md bg-[#353583] px-3 text-[12px] font-medium text-white">Apply to 218 titles →</button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-[12px]">

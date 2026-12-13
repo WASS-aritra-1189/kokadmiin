@@ -79,9 +79,9 @@ function FAQPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Content</div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">FAQ</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">FAQ</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">{total} questions</p>
         </div>
         <button
@@ -150,13 +150,13 @@ function FAQPage() {
                   >
                     <Check className="h-3.5 w-3.5" />
                   </button>
-                  <button
+                  <button aria-label="Edit"
                     onClick={() => openEdit(faq)}
                     className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111827]"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
-                  <button
+                  <button aria-label="Delete"
                     onClick={() => handleDelete(faq.id)}
                     className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#EF4444]"
                   >
@@ -231,7 +231,7 @@ function FAQFormModal({ faq, onClose, onSaved }: {
       <div className="w-full max-w-lg rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4">
           <h2 className="text-[15px] font-semibold">{faq ? "Edit FAQ" : "Add FAQ"}</h2>
-          <button onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
+          <button aria-label="Close panel" onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -283,7 +283,7 @@ function FAQFormModal({ faq, onClose, onSaved }: {
             <button type="button" onClick={onClose} className="h-8 rounded-md border border-[#E5E7EB] px-4 text-[12px] text-[#374151] hover:bg-[#F3F4F6]">
               Cancel
             </button>
-            <button
+            <button aria-busy={saving}
               type="submit"
               disabled={saving}
               className="h-8 rounded-md bg-[#4F46E5] px-4 text-[12px] font-medium text-white disabled:opacity-50 hover:bg-[#4338CA]"

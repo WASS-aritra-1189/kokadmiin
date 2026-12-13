@@ -37,14 +37,14 @@ function Page() {
 
   return (
     <div className="p-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Communication Templates</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Communication Templates</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">Manage reusable templates for Email, SMS, Push and WhatsApp.</p>
         </div>
         <button
           onClick={() => setSheet({ open: true, item: null })}
-          className="flex h-8 items-center gap-1.5 rounded-md bg-[#111827] px-2.5 text-[12px] font-medium text-white hover:bg-[#1F2937]"
+          className="flex h-8 items-center gap-1.5 rounded-md bg-[#353583] px-2.5 text-[12px] font-medium text-white hover:bg-[#292966]"
         >
           <Plus className="h-3.5 w-3.5" /> New Template
         </button>
@@ -54,13 +54,13 @@ function Page() {
       <div className="mt-5 flex gap-2 flex-wrap">
         <button
           onClick={() => setChannel("")}
-          className={`rounded-full px-3 py-1 text-[12px] font-medium border transition-colors ${channel === "" ? "bg-[#111827] text-white border-[#111827]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"}`}
+          className={`rounded-full px-3 py-1 text-[12px] font-medium border transition-colors ${channel === "" ? "bg-[#353583] text-white border-[#111827]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"}`}
         >All</button>
         {CHANNELS.map(c => (
           <button
             key={c.value}
             onClick={() => setChannel(c.value)}
-            className={`rounded-full px-3 py-1 text-[12px] font-medium border transition-colors ${channel === c.value ? "bg-[#111827] text-white border-[#111827]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"}`}
+            className={`rounded-full px-3 py-1 text-[12px] font-medium border transition-colors ${channel === c.value ? "bg-[#353583] text-white border-[#111827]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"}`}
           >{c.label}</button>
         ))}
       </div>
@@ -95,8 +95,8 @@ function Page() {
                   </td>
                   <td className="px-4 py-2.5 text-right">
                     <div className="flex items-center justify-end gap-1.5">
-                      <button onClick={() => setSheet({ open: true, item })} className="rounded-md border border-[#E5E7EB] px-2 py-1 text-[11px] font-medium text-[#374151] hover:bg-[#F9FAFB]"><Pencil className="h-3 w-3" /></button>
-                      <button onClick={() => handleDelete(item.id)} className="rounded-md border border-[#FEE2E2] px-2 py-1 text-[11px] font-medium text-[#EF4444] hover:bg-[#FEF2F2]"><Trash2 className="h-3 w-3" /></button>
+                      <button aria-label="Edit" onClick={() => setSheet({ open: true, item })} className="rounded-md border border-[#E5E7EB] px-2 py-1 text-[11px] font-medium text-[#374151] hover:bg-[#F9FAFB]"><Pencil className="h-3 w-3" /></button>
+                      <button aria-label="Delete" onClick={() => handleDelete(item.id)} className="rounded-md border border-[#FEE2E2] px-2 py-1 text-[11px] font-medium text-[#EF4444] hover:bg-[#FEF2F2]"><Trash2 className="h-3 w-3" /></button>
                     </div>
                   </td>
                 </tr>
@@ -154,7 +154,7 @@ function TemplateSheet({ item, onClose, onSaved }: { item: CommTemplate | null; 
             <div className="text-[11px] uppercase tracking-wider text-[#6B7280]">{isEdit ? "Edit" : "New"} Template</div>
             <div className="text-[15px] font-semibold">{form.name || "Untitled"}</div>
           </div>
-          <button onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
+          <button aria-label="Close panel" onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
         </div>
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
@@ -198,7 +198,7 @@ function TemplateSheet({ item, onClose, onSaved }: { item: CommTemplate | null; 
           </div>
           <div className="flex items-center justify-end gap-2 border-t border-[#E5E7EB] px-5 py-3">
             <button type="button" onClick={onClose} className="h-8 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium text-[#374151]">Cancel</button>
-            <button type="submit" disabled={saving} className="h-8 rounded-md bg-[#111827] px-4 text-[12px] font-medium text-white disabled:opacity-60">
+            <button aria-busy={saving} type="submit" disabled={saving} className="h-8 rounded-md bg-[#353583] px-4 text-[12px] font-medium text-white disabled:opacity-60">
               {saving ? "Saving…" : isEdit ? "Save changes" : "Create"}
             </button>
           </div>

@@ -42,14 +42,14 @@ function Page() {
 
   return (
     <div className="p-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Broadcasts</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Broadcasts</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">Send bulk messages via Email, SMS, Push or WhatsApp.</p>
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="flex h-8 items-center gap-1.5 rounded-md bg-[#111827] px-2.5 text-[12px] font-medium text-white hover:bg-[#1F2937]"
+          className="flex h-8 items-center gap-1.5 rounded-md bg-[#353583] px-2.5 text-[12px] font-medium text-white hover:bg-[#292966]"
         >
           <Send className="h-3.5 w-3.5" /> Send Broadcast
         </button>
@@ -59,13 +59,13 @@ function Page() {
       <div className="mt-5 flex gap-2 flex-wrap">
         <button
           onClick={() => setFilterChannel("")}
-          className={`rounded-full px-3 py-1 text-[12px] font-medium border transition-colors ${filterChannel === "" ? "bg-[#111827] text-white border-[#111827]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"}`}
+          className={`rounded-full px-3 py-1 text-[12px] font-medium border transition-colors ${filterChannel === "" ? "bg-[#353583] text-white border-[#111827]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"}`}
         >All</button>
         {CHANNELS.map(c => (
           <button
             key={c.value}
             onClick={() => setFilterChannel(c.value)}
-            className={`rounded-full px-3 py-1 text-[12px] font-medium border transition-colors ${filterChannel === c.value ? "bg-[#111827] text-white border-[#111827]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"}`}
+            className={`rounded-full px-3 py-1 text-[12px] font-medium border transition-colors ${filterChannel === c.value ? "bg-[#353583] text-white border-[#111827]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"}`}
           >{c.label}</button>
         ))}
       </div>
@@ -175,7 +175,7 @@ function BroadcastSheet({ onClose, onSent }: { onClose: () => void; onSent: () =
             <div className="text-[11px] uppercase tracking-wider text-[#6B7280]">New Broadcast</div>
             <div className="text-[15px] font-semibold">Send Message</div>
           </div>
-          <button onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
+          <button aria-label="Close panel" onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
         </div>
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
@@ -227,7 +227,7 @@ function BroadcastSheet({ onClose, onSent }: { onClose: () => void; onSent: () =
           </div>
           <div className="flex items-center justify-end gap-2 border-t border-[#E5E7EB] px-5 py-3">
             <button type="button" onClick={onClose} className="h-8 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium text-[#374151]">Cancel</button>
-            <button type="submit" disabled={sending} className="flex h-8 items-center gap-1.5 rounded-md bg-[#111827] px-4 text-[12px] font-medium text-white disabled:opacity-60">
+            <button type="submit" disabled={sending} className="flex h-8 items-center gap-1.5 rounded-md bg-[#353583] px-4 text-[12px] font-medium text-white disabled:opacity-60">
               <Send className="h-3 w-3" /> {sending ? "Sending…" : "Send Broadcast"}
             </button>
           </div>
@@ -291,10 +291,10 @@ function UserPicker({ selected, onChange }: { selected: Customer[]; onChange: (u
       {selected.length > 0 && (
         <div className="flex flex-wrap gap-1.5 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] p-2 max-h-20 overflow-y-auto">
           {selected.map(u => (
-            <span key={u.id} className="flex items-center gap-1 rounded-full bg-[#111827] px-2 py-0.5 text-[11px] text-white">
+            <span key={u.id} className="flex items-center gap-1 rounded-full bg-[#353583] px-2 py-0.5 text-[11px] text-white">
               <UserCheck className="h-3 w-3" />
               {u.name || u.loginId}
-              <button type="button" onClick={() => toggle(u)} className="ml-0.5 hover:text-red-300"><X className="h-3 w-3" /></button>
+              <button aria-label="Close panel" type="button" onClick={() => toggle(u)} className="ml-0.5 hover:text-red-300"><X className="h-3 w-3" /></button>
             </span>
           ))}
         </div>

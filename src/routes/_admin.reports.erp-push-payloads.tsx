@@ -69,7 +69,7 @@ function ErpPushPayloadsPage() {
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Reports</div>
       <div className="mt-1 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">ERP Push Payloads</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">ERP Push Payloads</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">
             Raw JSON bodies received from the ERP master push. Useful for debugging sync issues.
           </p>
@@ -212,7 +212,7 @@ function ErpPushPayloadsPage() {
                     <Download className="h-3.5 w-3.5" /> Download
                   </button>
                 )}
-                <button
+                <button aria-label="Close panel"
                   onClick={() => setPreview(null)}
                   className="flex h-7 w-7 items-center justify-center rounded border border-[#E5E7EB] text-[#6B7280] hover:bg-[#F9FAFB]"
                 >

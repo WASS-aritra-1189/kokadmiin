@@ -1,12 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import {
-  Eye, EyeOff, Lock, Mail, Sparkles, ArrowRight,
-  Boxes, TrendingUp, Truck, KeyRound, ArrowLeft, CheckCircle2,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  ArrowLeft,
+  CheckCircle2,
+  Loader2,
+  LockKeyhole,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { login, clearError } from "@/store/slices/authSlice";
-import { authService } from "@/services/auth.service";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -25,7 +29,7 @@ function LoginPage() {
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
-  const [remember, setRemember] = useState(true);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   // Forgot password state
   const [fpMode, setFpMode] = useState(false);
@@ -37,22 +41,36 @@ function LoginPage() {
   const [fpDone, setFpDone] = useState(false);
   const [showNewPw, setShowNewPw] = useState(false);
 
-  function openFp() { setFpMode(true); }
+  function openFp() {
+    setFpMode(true);
+  }
   function resetFp() {
-    setFpMode(false); setFpCurrentPin(""); setFpNewPin("");
-    setFpConfirmPin(""); setFpError(""); setFpDone(false);
+    setFpMode(false);
+    setFpCurrentPin("");
+    setFpNewPin("");
+    setFpConfirmPin("");
+    setFpError("");
+    setFpDone(false);
   }
 
   async function handleFpChangePin(e: FormEvent) {
     e.preventDefault();
-    if (fpNewPin !== fpConfirmPin) { setFpError("Passwords do not match."); return; }
-    setFpError(""); setFpLoading(true);
+    if (fpNewPin !== fpConfirmPin) {
+      setFpError("Passwords do not match.");
+      return;
+    }
+    setFpError("");
+    setFpLoading(true);
     try {
       const BASE = import.meta.env.VITE_API_URL ?? "";
       const res = await fetch(`${BASE}/auth/change-pin`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ currentPin: fpCurrentPin, newPin: fpNewPin, confirmPin: fpConfirmPin }),
+        body: JSON.stringify({
+          currentPin: fpCurrentPin,
+          newPin: fpNewPin,
+          confirmPin: fpConfirmPin,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -61,9 +79,11 @@ function LoginPage() {
         return;
       }
       setFpDone(true);
-    } catch (err: any) {
-      setFpError(err?.message ?? "Network error. Please try again.");
-    } finally { setFpLoading(false); }
+    } catch (err: unknown) {
+      setFpError(err instanceof Error ? err.message : "Network error. Please try again.");
+    } finally {
+      setFpLoading(false);
+    }
   }
 
   const onSubmit = async (e: FormEvent) => {
@@ -75,270 +95,268 @@ function LoginPage() {
     }
   };
 
+  const inputClass =
+    "peer h-11 w-full rounded-lg border border-[#aeb6c8] bg-transparent px-3 text-base text-[#202124] outline-none transition hover:border-[#202124] focus:border-[#0b57d0] focus:ring-1 focus:ring-[#0b57d0] disabled:opacity-60";
+  const labelClass =
+    "absolute -top-2.5 left-3 bg-white px-1 text-xs text-[#5f6368] transition peer-focus:text-[#0b57d0]";
+  const buttonClass =
+    "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#353583] px-7 text-sm font-semibold text-white transition hover:bg-[#292966] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0b57d0] disabled:cursor-wait disabled:opacity-60";
+
   return (
-    <div className="flex min-h-screen bg-[#F7F7F5]">
-      {/* Left — form */}
-      <div className="flex flex-1 flex-col px-6 py-8 sm:px-10 lg:flex-none lg:w-[560px] lg:px-16">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg overflow-hidden shadow-sm">
-              <img src="/koklogo.jpeg" alt="KOK Books" className="h-full w-full object-cover" />
-            </div>
-            <div>
-              <div className="text-[14px] font-semibold leading-tight">KOK Books Admin</div>
-              <div className="text-[10.5px] leading-tight text-[#6B7280]">Bookstore backoffice</div>
-            </div>
-          </div>
-        </div>
-
-        <div className="mx-auto mt-14 w-full max-w-[380px] lg:mt-24">
-
-          {fpMode ? (
-            /* ── Forgot password panel ── */
-            <div>
-              <button onClick={resetFp} className="mb-5 flex items-center gap-1.5 text-[12px] text-[#6B7280] hover:text-[#111827]">
-                <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
-              </button>
-
-              {fpDone ? (
-                <div className="flex flex-col items-center gap-3 py-6 text-center">
-                  <CheckCircle2 className="h-10 w-10 text-[#10B981]" />
-                  <p className="text-[15px] font-semibold text-[#0F172A]">Password changed!</p>
-                  <p className="text-[12px] text-[#6B7280]">Your password has been updated. You can now sign in with your new password.</p>
+    <div className="flex min-h-svh flex-col bg-[#f4f5f9] text-[#202124] selection:bg-[#d3e3fd]">
+      <main className="flex flex-1 items-center justify-center px-4 py-6">
+        <div className="w-full max-w-[360px]">
+          <section
+            aria-labelledby="login-heading"
+            className="relative overflow-hidden rounded-2xl border border-[#d9deec] bg-white p-6 shadow-[0_8px_32px_-16px_rgba(35,45,100,0.18)]"
+          >
+            {(loading || fpLoading) && (
+              <div
+                role="progressbar"
+                aria-label="Processing request"
+                className="absolute inset-x-0 top-0 h-1 animate-pulse bg-[#0b57d0] motion-reduce:animate-none"
+              />
+            )}
+            <div className="grid gap-6">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/koklogo.jpeg"
+                  alt="KOK Books logo"
+                  width={44}
+                  height={44}
+                  className="h-11 w-11 shrink-0 rounded-full border border-[#e0e4f0] object-contain"
+                />
+                <div>
+                  <p className="text-[11px] font-medium text-[#687087]">KOK Books Admin</p>
+                  <h1
+                    id="login-heading"
+                    className="mt-0.5 text-xl font-semibold tracking-tight text-[#252747]"
+                  >
+                    {fpMode ? (fpDone ? "Password updated" : "Password help") : "Sign in"}
+                  </h1>
                 </div>
-              ) : (
-                <>
-                  <div className="mb-5">
-                    <p className="text-[11px] font-semibold uppercase tracking-widest text-[#4F46E5]">Reset password</p>
-                    <h2 className="mt-1 text-[22px] font-semibold text-[#0F172A]">Forgot your password?</h2>
-                    <p className="mt-1 text-[12px] text-[#6B7280]">
-                      Enter your current password to set a new one. If you've forgotten it, ask your ROOT administrator to reset it for you.
-                    </p>
-                  </div>
-
-                  {fpError && (
-                    <div className="mb-3 rounded-lg border border-[#FEE2E2] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">{fpError}</div>
-                  )}
-
-                  <form onSubmit={handleFpChangePin} className="space-y-3.5">
-                    <div>
-                      <label className="text-[11.5px] font-medium text-[#374151]">Current password</label>
-                      <div className="relative mt-1">
-                        <Lock className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
-                        <input type="password" required value={fpCurrentPin} onChange={(e) => setFpCurrentPin(e.target.value)}
-                          className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-white pl-8 pr-3 text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#EEF2FF]" />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-[11.5px] font-medium text-[#374151]">New password</label>
-                      <div className="relative mt-1">
-                        <Lock className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
-                        <input type={showNewPw ? "text" : "password"} required minLength={4} value={fpNewPin} onChange={(e) => setFpNewPin(e.target.value)}
-                          className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-white pl-8 pr-9 text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#EEF2FF]" />
-                        <button type="button" onClick={() => setShowNewPw((v) => !v)}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#9CA3AF] hover:bg-[#F3F4F6]">
-                          {showNewPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                        </button>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-[11.5px] font-medium text-[#374151]">Confirm new password</label>
-                      <input type="password" required minLength={4} value={fpConfirmPin} onChange={(e) => setFpConfirmPin(e.target.value)}
-                        className="mt-1 h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#EEF2FF]" />
-                    </div>
-                    <button type="submit" disabled={fpLoading}
-                      className="flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#111827] text-[13px] font-medium text-white hover:bg-[#1F2937] disabled:opacity-60">
-                      {fpLoading ? "Updating…" : "Change password"}
-                    </button>
-                  </form>
-
-                  <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-3">
-                    <p className="text-[11.5px] font-semibold text-[#374151]">Forgotten your current password?</p>
-                    <p className="mt-0.5 text-[11px] text-[#6B7280]">
-                      Ask your ROOT administrator to reset it from the Staff management page inside the admin panel.
-                    </p>
-                  </div>
-                </>
-              )}
-            </div>
-          ) : (
-            /* ── Sign in form ── */
-            <>
-              {error && (
-                <div className="mb-3 rounded-lg border border-[#FEE2E2] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">
-                  {error}
-                </div>
-              )}
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-[10.5px] font-medium text-[#4F46E5]">
-                <Sparkles className="h-3 w-3" />
-                Staff workspace · v2.4
               </div>
-              <h1 className="mt-3 text-[26px] font-semibold leading-tight tracking-tight text-[#0F172A]">
-                Welcome back.
-              </h1>
-              <p className="mt-1.5 text-[13px] text-[#6B7280]">
-                Sign in to manage inventory, orders and shipments.
-              </p>
 
-              <form onSubmit={onSubmit} className="mt-7 space-y-3.5">
-                <div>
-                  <label className="text-[11.5px] font-medium text-[#374151]">Phone / Email</label>
-                  <div className="relative mt-1">
-                    <Mail className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
-                    <input
-                      type="text"
-                      required
-                      value={loginId}
-                      onChange={(e) => setLoginId(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-white pl-8 pr-3 text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#EEF2FF]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11.5px] font-medium text-[#374151]">Password</label>
-                    <button type="button" onClick={openFp}
-                      className="flex items-center gap-1 text-[11px] text-[#4F46E5] hover:underline">
-                      <KeyRound className="h-3 w-3" /> Forgot password?
-                    </button>
-                  </div>
-                  <div className="relative mt-1">
-                    <Lock className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
-                    <input
-                      type={showPw ? "text" : "password"}
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-[#E5E7EB] bg-white pl-8 pr-9 text-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#EEF2FF]"
-                    />
+              <div>
+                {fpMode ? (
+                  <div>
                     <button
                       type="button"
-                      onClick={() => setShowPw((v) => !v)}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#374151]"
-                      aria-label={showPw ? "Hide password" : "Show password"}
+                      onClick={resetFp}
+                      disabled={fpLoading}
+                      className="mb-3 inline-flex min-h-8 items-center gap-2 rounded-lg text-sm font-medium text-[#0b57d0] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 disabled:opacity-60"
                     >
-                      {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      <ArrowLeft className="h-4 w-4" /> Back to sign in
                     </button>
+                    {fpDone ? (
+                      <div role="status" className="rounded-2xl bg-[#f0f7f2] p-6">
+                        <CheckCircle2 className="mb-4 h-8 w-8 text-[#137333]" />
+                        <h2 className="text-xl font-medium">Password updated</h2>
+                        <p className="mt-2 text-sm leading-6 text-[#444746]">
+                          You can now sign in with your new password.
+                        </p>
+                        <button type="button" onClick={resetFp} className={`${buttonClass} mt-5`}>
+                          Return to sign in
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <p className="mb-4 text-xs leading-5 text-[#5f6368]">
+                          To change your password, enter your current password below. If you’ve
+                          forgotten it, contact your ROOT administrator.
+                        </p>
+                        {fpError && (
+                          <div
+                            role="alert"
+                            className="mb-4 rounded-lg bg-[#fce8e6] p-3 text-sm text-[#b3261e]"
+                          >
+                            {fpError}
+                          </div>
+                        )}
+                        <form
+                          onSubmit={handleFpChangePin}
+                          className="space-y-5"
+                          aria-busy={fpLoading}
+                        >
+                          <div className="relative">
+                            <input
+                              id="current-password"
+                              name="currentPassword"
+                              type="password"
+                              autoComplete="current-password"
+                              required
+                              disabled={fpLoading}
+                              value={fpCurrentPin}
+                              onChange={(e) => setFpCurrentPin(e.target.value)}
+                              className={inputClass}
+                            />
+                            <label htmlFor="current-password" className={labelClass}>
+                              Current password
+                            </label>
+                          </div>
+                          <div className="relative">
+                            <input
+                              id="new-password"
+                              name="newPassword"
+                              type={showNewPw ? "text" : "password"}
+                              autoComplete="new-password"
+                              required
+                              minLength={4}
+                              disabled={fpLoading}
+                              value={fpNewPin}
+                              onChange={(e) => setFpNewPin(e.target.value)}
+                              className={`${inputClass} pr-14`}
+                            />
+                            <label htmlFor="new-password" className={labelClass}>
+                              New password
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => setShowNewPw((v) => !v)}
+                              aria-label={showNewPw ? "Hide new password" : "Show new password"}
+                              aria-pressed={showNewPw}
+                              className="absolute right-1 top-1 rounded-lg p-2 text-[#5f6368] hover:bg-[#f0f4f9] focus-visible:outline-2 focus-visible:outline-[#0b57d0]"
+                            >
+                              {showNewPw ? (
+                                <EyeOff className="h-4 w-4" />
+                              ) : (
+                                <Eye className="h-4 w-4" />
+                              )}
+                            </button>
+                          </div>
+                          <div className="relative">
+                            <input
+                              id="confirm-password"
+                              name="confirmPassword"
+                              type="password"
+                              autoComplete="new-password"
+                              required
+                              minLength={4}
+                              disabled={fpLoading}
+                              value={fpConfirmPin}
+                              onChange={(e) => setFpConfirmPin(e.target.value)}
+                              className={inputClass}
+                            />
+                            <label htmlFor="confirm-password" className={labelClass}>
+                              Confirm new password
+                            </label>
+                          </div>
+                          <div className="flex justify-end">
+                            <button type="submit" disabled={fpLoading} className={buttonClass}>
+                              {fpLoading && (
+                                <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+                              )}
+                              {fpLoading ? "Updating…" : "Change password"}
+                            </button>
+                          </div>
+                        </form>
+                      </>
+                    )}
                   </div>
-                </div>
-
-                <label className="flex items-center gap-2 pt-0.5 text-[11.5px] text-[#374151]">
-                  <input
-                    type="checkbox"
-                    checked={remember}
-                    onChange={(e) => setRemember(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-[#D1D5DB] text-[#4F46E5] focus:ring-[#4F46E5]"
-                  />
-                  Keep me signed in on this device
-                </label>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="group flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#111827] text-[13px] font-medium text-white shadow-sm transition hover:bg-[#1F2937] disabled:opacity-60"
-                >
-                  {loading ? "Signing in…" : "Sign in to workspace"}
-                  <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-                </button>
-              </form>
-            </>
-          )}
-
-          <p className="mt-6 text-center text-[11px] text-[#9CA3AF]">
-            By continuing you agree to the{" "}
-            <a href="#" className="text-[#4F46E5] hover:underline">acceptable use policy</a>.
-          </p>
-        </div>
-
-        <div className="mt-auto hidden items-center justify-between pt-8 text-[10.5px] text-[#9CA3AF] sm:flex">
-          <div>© {new Date().getFullYear()} KOK Books · Bengaluru</div>
-          <div className="flex items-center gap-3">
-            <a href="#" className="hover:text-[#374151]">Status</a>
-            <a href="#" className="hover:text-[#374151]">Docs</a>
-            <a href="#" className="hover:text-[#374151]">Support</a>
-          </div>
-        </div>
-      </div>
-
-      {/* Right — hero */}
-      <div className="relative hidden flex-1 overflow-hidden lg:block">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0B1023] via-[#1E1B4B] to-[#4F46E5]" />
-        <div
-          className="absolute inset-0 opacity-40"
-          style={{
-            backgroundImage:
-              "radial-gradient(1200px 400px at 20% 10%, rgba(255,255,255,0.18), transparent 60%), radial-gradient(600px 400px at 80% 80%, rgba(147,51,234,0.35), transparent 60%)",
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-[0.08]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-
-        <div className="relative z-10 flex h-full flex-col justify-between p-14 text-white">
-          <div className="flex items-center justify-between">
-            <div className="text-[11px] uppercase tracking-[0.2em] text-white/60">
-              Bookstore backoffice · India
-            </div>
-            <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10.5px] text-white/80 backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-              All systems operational
-            </div>
-          </div>
-
-          <div>
-            <h2 className="text-[42px] font-semibold leading-[1.05] tracking-tight">
-              Ship books.
-              <br />
-              <span className="bg-gradient-to-r from-white to-[#A5B4FC] bg-clip-text text-transparent">
-                Not spreadsheets.
-              </span>
-            </h2>
-            <p className="mt-4 max-w-md text-[13.5px] leading-relaxed text-white/70">
-              Inventory across warehouses, order routing, GST invoicing, courier AWBs, coupons and
-              shelf-level reports — one calm surface for your whole team.
-            </p>
-
-            <div className="mt-8 grid max-w-md grid-cols-3 gap-3">
-              <HeroStat icon={Boxes} value="12,481" label="books indexed" />
-              <HeroStat icon={TrendingUp} value="₹12.8L" label="revenue / mo" />
-              <HeroStat icon={Truck} value="4" label="warehouses" />
-            </div>
-
-            <div className="mt-10 max-w-md rounded-xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur">
-              <div className="flex items-center gap-2 text-[11px] font-medium text-white/60">
-                <Sparkles className="h-3.5 w-3.5 text-[#A5B4FC]" />
-                What's new
-              </div>
-              <div className="mt-1.5 text-[13px] font-medium text-white">
-                Multi-warehouse stock transfers with barcode scanning
-              </div>
-              <div className="mt-0.5 text-[11.5px] text-white/60">
-                Move inventory between Bengaluru, Mumbai, Delhi and Kolkata with automatic GRN.
+                ) : (
+                  <form onSubmit={onSubmit} aria-busy={loading}>
+                    {error && (
+                      <div
+                        id="login-error"
+                        role="alert"
+                        className="mb-4 rounded-lg border border-[#f2b8b5] bg-[#fce8e6] p-3 text-sm text-[#b3261e]"
+                      >
+                        {error}
+                      </div>
+                    )}
+                    <div className="relative">
+                      <input
+                        id="login-id"
+                        name="username"
+                        type="text"
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        required
+                        disabled={loading}
+                        value={loginId}
+                        onChange={(e) => setLoginId(e.target.value)}
+                        aria-describedby={error ? "login-error" : undefined}
+                        className={inputClass}
+                      />
+                      <label htmlFor="login-id" className={labelClass}>
+                        Phone or email
+                      </label>
+                    </div>
+                    <div className="relative mt-5">
+                      <input
+                        id="login-password"
+                        name="password"
+                        type={showPw ? "text" : "password"}
+                        autoComplete="current-password"
+                        required
+                        disabled={loading}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        aria-describedby={error ? "login-error" : undefined}
+                        className={`${inputClass} pr-14`}
+                      />
+                      <label htmlFor="login-password" className={labelClass}>
+                        Password
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setShowPw((v) => !v)}
+                        aria-label={showPw ? "Hide password" : "Show password"}
+                        aria-pressed={showPw}
+                        className="absolute right-1 top-1 rounded-lg p-2 text-[#5f6368] transition hover:bg-[#f0f4f9] focus-visible:outline-2 focus-visible:outline-[#0b57d0]"
+                      >
+                        {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={openFp}
+                      disabled={loading}
+                      className="mt-1 min-h-9 rounded-md text-xs font-semibold text-[#0b57d0] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+                    >
+                      Forgot password?
+                    </button>
+                    <div className="mt-3 flex flex-col-reverse gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setHelpOpen((v) => !v)}
+                        aria-expanded={helpOpen}
+                        aria-controls="login-help"
+                        className="min-h-8 rounded-lg px-3 text-xs font-semibold text-[#0b57d0] transition hover:bg-[#f0f4f9] focus-visible:outline-2 focus-visible:outline-[#0b57d0]"
+                      >
+                        Need help?
+                      </button>
+                      <button type="submit" disabled={loading} className={`${buttonClass} w-full`}>
+                        {loading ? (
+                          <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+                        ) : null}
+                        {loading ? "Signing in…" : "Sign in"}
+                        {!loading && <ArrowRight className="h-4 w-4" />}
+                      </button>
+                    </div>
+                    {helpOpen && (
+                      <div
+                        id="login-help"
+                        className="mt-3 rounded-lg bg-[#f0f4f9] p-3 text-xs leading-5 text-[#444746]"
+                      >
+                        For a new staff account or a forgotten password, contact your ROOT
+                        administrator. They can manage your access from Staff management.
+                      </div>
+                    )}
+                  </form>
+                )}
               </div>
             </div>
-          </div>
-
-          <div className="text-[10.5px] text-white/50">
-            "Cut our end-of-day reconciliation from 90 minutes to under 10." — Meera S., Sapna Book House
-          </div>
+          </section>
+          <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 px-2 py-4 text-[10px] text-[#80889a]">
+            <span>© {new Date().getFullYear()} KOK Books</span>
+            <span className="inline-flex items-center gap-2">
+              <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" /> Staff access only
+            </span>
+          </footer>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function HeroStat({ icon: Icon, value, label }: { icon: typeof Boxes; value: string; label: string }) {
-  return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.04] p-3 backdrop-blur">
-      <Icon className="h-3.5 w-3.5 text-[#A5B4FC]" />
-      <div className="mt-1.5 text-[18px] font-semibold text-white">{value}</div>
-      <div className="text-[10.5px] text-white/60">{label}</div>
+      </main>
     </div>
   );
 }

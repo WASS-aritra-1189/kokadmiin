@@ -2,7 +2,18 @@ import { useMemo, useState, useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  Bell, ChevronDown, ChevronRight, LogOut, Menu, Search as SearchIcon, ShoppingCart, Check, KeyRound, X, Eye, EyeOff,
+  Bell,
+  ChevronDown,
+  ChevronRight,
+  LogOut,
+  Menu,
+  Search as SearchIcon,
+  ShoppingCart,
+  Check,
+  KeyRound,
+  X,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
 import { NAV, findNavLabel } from "./nav-config";
@@ -31,26 +42,71 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
     if (user && !permsLoaded) dispatch(fetchMyMenus());
   }, [user?.id, permsLoaded]);
 
-  if (!user) return <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">Loading…</div>;
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) setSidebarOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSidebarOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  if (!user)
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
+        Loading…
+      </div>
+    );
 
   const crumb = findNavLabel(pathname);
 
   return (
-    <div className="flex min-h-screen bg-[#FAFAF9] text-[#111827]">
-      <Sidebar open={sidebarOpen} pathname={pathname} allowedMenus={allowedMenus} userRoles={user.roles} permsLoaded={permsLoaded} />
+    <div className="admin-workspace flex min-h-screen bg-[#f3f5fa] text-[#202238]">
+      {sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-30 bg-[#202238]/35 backdrop-blur-sm md:hidden"
+        />
+      )}
+      <Sidebar
+        open={sidebarOpen}
+        pathname={pathname}
+        allowedMenus={allowedMenus}
+        userRoles={user.roles}
+        permsLoaded={permsLoaded}
+        filter={query}
+        onFilterChange={setQuery}
+        onToggle={() => setSidebarOpen((v) => !v)}
+      />
 
-      <div className={cn("flex min-w-0 flex-1 flex-col transition-[margin]", sidebarOpen ? "md:ml-64" : "md:ml-16")}>
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 flex-col transition-[margin]",
+          sidebarOpen ? "md:ml-64" : "md:ml-16",
+        )}
+      >
         {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-[#E5E7EB] bg-white/90 px-4 backdrop-blur">
+        <header className="sticky top-0 z-30 flex h-[72px] items-center gap-3 border-b border-[#dfe4ef] bg-white/90 px-4 backdrop-blur sm:px-6">
           <button
             onClick={() => setSidebarOpen((v) => !v)}
             className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111827]"
             aria-label="Toggle sidebar"
+            aria-expanded={sidebarOpen}
           >
             <Menu className="h-4 w-4" />
           </button>
+          <img
+            src="/koklogo.jpeg"
+            alt="KOK Books"
+            className="h-8 w-8 rounded-full border border-[#dfe4ef] object-contain md:hidden"
+          />
           <div className="hidden items-center gap-1.5 text-xs text-[#6B7280] md:flex">
-            <span>BookAdmin</span>
+            <span>KOK Workspace</span>
             <ChevronRight className="h-3 w-3" />
             <span>{crumb?.group ?? "Admin"}</span>
             <ChevronRight className="h-3 w-3" />
@@ -63,18 +119,25 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search orders, books, customers…"
-                className="h-8 w-72 rounded-md border border-[#E5E7EB] bg-white pl-8 pr-2 text-[13px] outline-none placeholder:text-[#9CA3AF] focus:border-[#4F46E5]"
+                placeholder="Find a page…"
+                aria-label="Find a navigation page"
+                className="h-10 w-56 rounded-xl border border-[#E5E7EB] bg-white pl-8 pr-2 text-[13px] outline-none placeholder:text-[#9CA3AF] focus:border-[#4F46E5]"
               />
             </div>
             <NotificationBell />
             <div className="flex items-center gap-2 border-l border-[#E5E7EB] pl-3">
-              <UserMenu user={user} onLogout={() => { dispatch(logout()); navigate({ to: "/login" }); }} />
+              <UserMenu
+                user={user}
+                onLogout={() => {
+                  dispatch(logout());
+                  navigate({ to: "/login" });
+                }}
+              />
             </div>
           </div>
         </header>
 
-        <main className="min-w-0 flex-1">{children ?? <Outlet />}</main>
+        <main className="admin-content min-w-0 flex-1">{children ?? <Outlet />}</main>
       </div>
       <Toaster position="top-right" richColors closeButton />
     </div>
@@ -118,13 +181,19 @@ function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }) {
               <p className="text-[10px] text-[#6B7280]">{user.roles}</p>
             </div>
             <button
-              onClick={() => { setOpen(false); setShowChangePw(true); }}
+              onClick={() => {
+                setOpen(false);
+                setShowChangePw(true);
+              }}
               className="flex w-full items-center gap-2 px-3 py-2 text-[12px] text-[#374151] hover:bg-[#F9FAFB]"
             >
               <KeyRound className="h-3.5 w-3.5 text-[#6B7280]" /> Change password
             </button>
             <button
-              onClick={() => { setOpen(false); onLogout(); }}
+              onClick={() => {
+                setOpen(false);
+                onLogout();
+              }}
               className="flex w-full items-center gap-2 px-3 py-2 text-[12px] text-[#EF4444] hover:bg-[#FEF2F2]"
             >
               <LogOut className="h-3.5 w-3.5" /> Sign out
@@ -133,7 +202,8 @@ function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }) {
         )}
       </div>
 
-      {showChangePw && createPortal(<ChangePasswordModal onClose={() => setShowChangePw(false)} />, document.body)}
+      {showChangePw &&
+        createPortal(<ChangePasswordModal onClose={() => setShowChangePw(false)} />, document.body)}
     </>
   );
 }
@@ -149,15 +219,25 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (newPin !== confirmPin) { setError("Passwords do not match."); return; }
-    if (newPin.length < 4) { setError("Password must be at least 4 characters."); return; }
-    setError(""); setLoading(true);
+    if (newPin !== confirmPin) {
+      setError("Passwords do not match.");
+      return;
+    }
+    if (newPin.length < 4) {
+      setError("Password must be at least 4 characters.");
+      return;
+    }
+    setError("");
+    setLoading(true);
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("bookadmin.token") : null;
       const BASE = import.meta.env.VITE_API_URL ?? "";
       const res = await fetch(`${BASE}/auth/change-pin`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ currentPin, newPin, confirmPin }),
       });
       const data = await res.json();
@@ -169,57 +249,108 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
       toast.success("Password changed successfully!");
     } catch (err: any) {
       setError(err?.message ?? "Network error. Please try again.");
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4" onClick={onClose}>
-      <div className="w-full max-w-sm rounded-2xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-sm rounded-2xl bg-white shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4">
           <div>
             <div className="text-[11px] uppercase tracking-wider text-[#6B7280]">Account</div>
             <div className="text-[15px] font-semibold text-[#111827]">Change password</div>
           </div>
-          <button onClick={onClose} className="rounded-full p-2 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
+          <button aria-label="Close panel" onClick={onClose} className="rounded-full p-2 text-[#6B7280] hover:bg-[#F3F4F6]">
+            <X className="h-4 w-4" />
+          </button>
         </div>
         <div className="p-5">
           {done ? (
             <div className="py-4 text-center">
               <p className="text-[14px] font-semibold text-[#10B981]">Password changed!</p>
               <p className="mt-1 text-[12px] text-[#6B7280]">Your new password is active.</p>
-              <button onClick={onClose} className="mt-4 h-9 rounded-xl bg-[#111827] px-5 text-[12px] font-medium text-white">Close</button>
+              <button
+                onClick={onClose}
+                className="mt-4 h-9 rounded-xl bg-[#353583] px-5 text-[12px] font-medium text-white"
+              >
+                Close
+              </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3.5">
               {error && (
-                <div className="rounded-lg border border-[#FEE2E2] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">{error}</div>
+                <div className="rounded-lg border border-[#FEE2E2] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">
+                  {error}
+                </div>
               )}
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#374151]">Current password</label>
-                <input type="password" required value={currentPin} onChange={(e) => setCurrentPin(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-[12px] outline-none focus:border-[#4F46E5]" />
+                <label className="mb-1 block text-[11px] font-medium text-[#374151]">
+                  Current password
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={currentPin}
+                  onChange={(e) => setCurrentPin(e.target.value)}
+                  className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-[12px] outline-none focus:border-[#4F46E5]"
+                />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#374151]">New password</label>
+                <label className="mb-1 block text-[11px] font-medium text-[#374151]">
+                  New password
+                </label>
                 <div className="relative">
-                  <input type={showNew ? "text" : "password"} required minLength={4} value={newPin} onChange={(e) => setNewPin(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 pr-9 text-[12px] outline-none focus:border-[#4F46E5]" />
-                  <button type="button" onClick={() => setShowNew((v) => !v)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#9CA3AF] hover:bg-[#F3F4F6]">
+                  <input
+                    type={showNew ? "text" : "password"}
+                    required
+                    minLength={4}
+                    value={newPin}
+                    onChange={(e) => setNewPin(e.target.value)}
+                    className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 pr-9 text-[12px] outline-none focus:border-[#4F46E5]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNew((v) => !v)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#9CA3AF] hover:bg-[#F3F4F6]"
+                  >
                     {showNew ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   </button>
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#374151]">Confirm new password</label>
-                <input type="password" required minLength={4} value={confirmPin} onChange={(e) => setConfirmPin(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-[12px] outline-none focus:border-[#4F46E5]" />
+                <label className="mb-1 block text-[11px] font-medium text-[#374151]">
+                  Confirm new password
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={4}
+                  value={confirmPin}
+                  onChange={(e) => setConfirmPin(e.target.value)}
+                  className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-[12px] outline-none focus:border-[#4F46E5]"
+                />
               </div>
               <div className="flex gap-2 pt-1">
-                <button type="button" onClick={onClose}
-                  className="h-10 flex-1 rounded-xl border border-[#E5E7EB] text-[12px] font-medium text-[#374151]">Cancel</button>
-                <button type="submit" disabled={loading}
-                  className="h-10 flex-1 rounded-xl bg-[#111827] text-[12px] font-medium text-white disabled:opacity-60">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="h-10 flex-1 rounded-xl border border-[#E5E7EB] text-[12px] font-medium text-[#374151]"
+                >
+                  Cancel
+                </button>
+                <button aria-busy={loading}
+                  type="submit"
+                  disabled={loading}
+                  className="h-10 flex-1 rounded-xl bg-[#353583] text-[12px] font-medium text-white disabled:opacity-60"
+                >
                   {loading ? "Updating…" : "Change password"}
                 </button>
               </div>
@@ -231,7 +362,19 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Sidebar({ open, pathname, allowedMenus, userRoles, permsLoaded }: {
+function Sidebar({
+  open,
+  pathname,
+  allowedMenus,
+  userRoles,
+  permsLoaded,
+  filter,
+  onFilterChange,
+  onToggle,
+}: {
+  filter: string;
+  onFilterChange: (value: string) => void;
+  onToggle: () => void;
   open: boolean;
   pathname: string;
   allowedMenus: { menu: string; permissions: string[] }[];
@@ -311,7 +454,8 @@ function Sidebar({ open, pathname, allowedMenus, userRoles, permsLoaded }: {
   };
 
   const isAllowed = (to: string) => {
-    if (isRoot || !permsLoaded) return true;
+    if (isRoot) return true;
+    if (!permsLoaded) return false;
     const menuName = NAV_MENU_MAP[to];
     if (!menuName) return false;
     return allowedSet.has(menuName.toLowerCase().trim());
@@ -323,36 +467,59 @@ function Sidebar({ open, pathname, allowedMenus, userRoles, permsLoaded }: {
     return init;
   });
 
-  const [filter, setFilter] = useState("");
   const groups = useMemo(() => {
-    const filtered = NAV
-      .map((g) => ({ ...g, items: g.items.filter((i) => isAllowed(i.to)) }))
-      .filter((g) => g.items.length > 0);
+    const filtered = NAV.map((g) => ({
+      ...g,
+      items: g.items.filter((i) => isAllowed(i.to)),
+    })).filter((g) => g.items.length > 0);
     if (!filter.trim()) return filtered;
     const q = filter.toLowerCase();
     return filtered
-      .map((g) => ({ ...g, items: g.items.filter((i) => i.label.toLowerCase().includes(q) || g.label.toLowerCase().includes(q)) }))
+      .map((g) => ({
+        ...g,
+        items: g.items.filter(
+          (i) => i.label.toLowerCase().includes(q) || g.label.toLowerCase().includes(q),
+        ),
+      }))
       .filter((g) => g.items.length);
-  }, [filter, allowedMenus, userRoles]);
+  }, [filter, allowedMenus, userRoles, permsLoaded]);
 
   return (
     <aside
       className={cn(
         "fixed inset-y-0 left-0 z-40 flex flex-col border-r border-[#E5E7EB] bg-white transition-all duration-200",
-        open ? "w-64" : "w-16",
+        open ? "w-64 shadow-xl md:shadow-none" : "hidden w-16 md:flex",
       )}
     >
-      <div className={cn("flex h-14 items-center border-b border-[#E5E7EB]", open ? "px-4" : "justify-center")}>
-        <div className="flex h-7 w-7 items-center justify-center rounded-md overflow-hidden">
-          <img src="/koklogo.jpeg" alt="KOK Books" className="h-full w-full object-cover" />
+      <div
+        className={cn(
+          "flex h-[72px] shrink-0 items-center border-b border-[#E5E7EB]",
+          open ? "px-4" : "justify-center",
+        )}
+      >
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#dfe4ef] bg-white p-1 overflow-hidden">
+          <img
+            src="/koklogo.jpeg"
+            alt="KOK Books"
+            className="h-full w-full rounded-full object-contain"
+          />
         </div>
         {open && (
           <div className="ml-2.5">
-            <div className="text-[13px] font-semibold leading-tight">BookAdmin</div>
-            <div className="text-[10px] leading-tight text-[#6B7280]">Bookstore Backoffice</div>
+            <div className="text-[13px] font-semibold leading-tight">KOK Books</div>
+            <div className="text-[10px] leading-tight text-[#6B7280]">Staff workspace</div>
           </div>
         )}
       </div>
+
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label="Close navigation"
+        className="absolute right-3 top-6 rounded-md p-1 text-[#687087] md:hidden"
+      >
+        <X className="h-4 w-4" />
+      </button>
 
       {open && (
         <div className="border-b border-[#E5E7EB] p-3">
@@ -360,7 +527,7 @@ function Sidebar({ open, pathname, allowedMenus, userRoles, permsLoaded }: {
             <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
             <input
               value={filter}
-              onChange={(e) => setFilter(e.target.value)}
+              onChange={(e) => onFilterChange(e.target.value)}
               placeholder="Jump to…"
               className="h-8 w-full rounded-md border border-[#E5E7EB] bg-[#FAFAF9] pl-8 pr-2 text-[12px] outline-none placeholder:text-[#9CA3AF] focus:border-[#4F46E5] focus:bg-white"
             />
@@ -368,27 +535,49 @@ function Sidebar({ open, pathname, allowedMenus, userRoles, permsLoaded }: {
         </div>
       )}
 
-      <nav className="flex-1 overflow-y-auto py-2">
+      <nav aria-label="Main navigation" className="flex-1 overflow-y-auto py-3">
+        {groups.length === 0 && (
+          <p role="status" className="px-4 py-5 text-xs leading-5 text-[#6B7280]">
+            {!permsLoaded && !isRoot
+              ? "Loading your navigation…"
+              : "No matching pages. Try another search."}
+          </p>
+        )}
         {groups.map((g) => {
-          const isOpen = expanded[g.label] ?? false;
+          const isOpen = !!filter.trim() || (expanded[g.label] ?? false);
           const Icon = g.icon;
           const activeInside = g.items.some((i) => pathname === i.to);
           return (
             <div key={g.label} className="px-2">
               <button
-                onClick={() => open && setExpanded((s) => ({ ...s, [g.label]: !s[g.label] }))}
+                onClick={() => {
+                  if (!open) onToggle();
+                  setExpanded((s) => ({ ...s, [g.label]: !isOpen }));
+                }}
+                aria-expanded={open && isOpen}
                 className={cn(
                   "flex w-full items-center rounded-md px-2 py-1.5 text-[12px] font-medium transition-colors",
-                  open ? "justify-between text-[#374151] hover:bg-[#F3F4F6]" : "justify-center text-[#6B7280] hover:text-[#111827]",
+                  open
+                    ? "justify-between text-[#374151] hover:bg-[#F3F4F6]"
+                    : "justify-center text-[#6B7280] hover:text-[#111827]",
                   activeInside && "text-[#111827]",
                 )}
                 title={!open ? g.label : undefined}
               >
                 <span className="flex items-center gap-2">
-                  <Icon className={cn("h-4 w-4", activeInside ? "text-[#4F46E5]" : "text-[#6B7280]")} />
+                  <Icon
+                    className={cn("h-4 w-4", activeInside ? "text-[#4F46E5]" : "text-[#6B7280]")}
+                  />
                   {open && <span>{g.label}</span>}
                 </span>
-                {open && <ChevronDown className={cn("h-3 w-3 text-[#9CA3AF] transition-transform", isOpen && "rotate-180")} />}
+                {open && (
+                  <ChevronDown
+                    className={cn(
+                      "h-3 w-3 text-[#9CA3AF] transition-transform",
+                      isOpen && "rotate-180",
+                    )}
+                  />
+                )}
               </button>
               {open && isOpen && (
                 <div className="ml-6 mb-1 mt-0.5 border-l border-[#F3F4F6] pl-2">
@@ -398,6 +587,7 @@ function Sidebar({ open, pathname, allowedMenus, userRoles, permsLoaded }: {
                       <Link
                         key={i.to}
                         to={i.to}
+                        aria-current={active ? "page" : undefined}
                         className={cn(
                           "block rounded-md px-2 py-1 text-[12px] transition-colors",
                           active
@@ -419,11 +609,9 @@ function Sidebar({ open, pathname, allowedMenus, userRoles, permsLoaded }: {
       {open && (
         <div className="border-t border-[#E5E7EB] p-3">
           <div className="rounded-md bg-gradient-to-br from-[#EEF2FF] to-[#F5F3FF] p-3">
-            <div className="text-[11px] font-semibold text-[#4F46E5]">Store status</div>
-            <div className="mt-0.5 text-[10px] text-[#6B7280]">All systems operational</div>
-            <div className="mt-2 flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-              <span className="text-[10px] text-[#374151]">Storefront online</span>
+            <div className="text-[11px] font-semibold text-[#353583]">Your staff workspace</div>
+            <div className="mt-1 text-[11px] leading-5 text-[#6B7280]">
+              Books, orders and your team, together.
             </div>
           </div>
         </div>
@@ -446,7 +634,7 @@ function NotificationBell() {
       try {
         const res = await notificationsApi.getUnreadCount();
         const payload = res.data?.data as any;
-        setUnread(payload?.unread ?? (typeof payload === 'number' ? payload : 0));
+        setUnread(payload?.unread ?? (typeof payload === "number" ? payload : 0));
       } catch {}
     };
     fetchCount();
@@ -458,7 +646,8 @@ function NotificationBell() {
   useEffect(() => {
     if (!open) return;
     setLoading(true);
-    notificationsApi.getMyNotifications(1, 15)
+    notificationsApi
+      .getMyNotifications(1, 15)
       .then((res) => {
         const payload = res.data?.data as any;
         const arr = Array.isArray(payload) ? payload : (payload?.data ?? []);
@@ -480,7 +669,7 @@ function NotificationBell() {
   const handleMarkRead = async (id: string) => {
     try {
       await notificationsApi.markAsRead(id);
-      setNotifications((prev) => prev.map((n) => n.id === id ? { ...n, isRead: true } : n));
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
       setUnread((c) => Math.max(0, c - 1));
     } catch {}
   };
@@ -544,7 +733,9 @@ function NotificationBell() {
           {/* List */}
           <div className="max-h-80 overflow-y-auto">
             {loading ? (
-              <div className="flex items-center justify-center py-10 text-[12px] text-[#9CA3AF]">Loading…</div>
+              <div className="flex items-center justify-center py-10 text-[12px] text-[#9CA3AF]">
+                Loading…
+              </div>
             ) : notifications.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-10 text-[#9CA3AF]">
                 <Bell className="h-6 w-6 mb-2 opacity-30" />
@@ -559,20 +750,31 @@ function NotificationBell() {
                     !n.isRead ? "bg-[#FAFBFF]" : "hover:bg-[#F9FAFB]",
                   )}
                 >
-                  <div className={cn(
-                    "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
-                    n.category === "TRANSACTIONAL" ? "bg-[#ECFDF5]" : "bg-[#EEF2FF]",
-                  )}>
-                    <ShoppingCart className={cn(
-                      "h-3.5 w-3.5",
-                      n.category === "TRANSACTIONAL" ? "text-[#10B981]" : "text-[#4F46E5]",
-                    )} />
+                  <div
+                    className={cn(
+                      "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
+                      n.category === "TRANSACTIONAL" ? "bg-[#ECFDF5]" : "bg-[#EEF2FF]",
+                    )}
+                  >
+                    <ShoppingCart
+                      className={cn(
+                        "h-3.5 w-3.5",
+                        n.category === "TRANSACTIONAL" ? "text-[#10B981]" : "text-[#4F46E5]",
+                      )}
+                    />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className={cn("text-[12px] leading-snug", !n.isRead ? "font-semibold text-[#111827]" : "text-[#374151]")}>
+                    <p
+                      className={cn(
+                        "text-[12px] leading-snug",
+                        !n.isRead ? "font-semibold text-[#111827]" : "text-[#374151]",
+                      )}
+                    >
                       {n.title}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#6B7280] leading-snug line-clamp-2">{n.message}</p>
+                    <p className="mt-0.5 text-[11px] text-[#6B7280] leading-snug line-clamp-2">
+                      {n.message}
+                    </p>
                     <p className="mt-1 text-[10px] text-[#9CA3AF]">{formatTime(n.createdAt)}</p>
                   </div>
                   {!n.isRead && (

@@ -158,7 +158,7 @@ function PopupCustomersPage() {
                 </h2>
                 <p className="text-sm text-gray-500">Customer ID: {modal.customer.accountId}</p>
               </div>
-              <button
+              <button aria-label="Close panel"
                 onClick={closeModal}
                 className="rounded-lg p-2 hover:bg-gray-100"
               >

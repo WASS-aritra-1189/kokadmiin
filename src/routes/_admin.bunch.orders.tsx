@@ -60,6 +60,7 @@ function Page() {
   const [exporting, setExporting] = useState(false);
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => { 
     setLoading(true);
@@ -80,7 +81,7 @@ function Page() {
     }).finally(() => {
       setLoading(false);
     });
-  }, [page, q, accountId, dateFrom, dateTo]);
+  }, [page, q, accountId, dateFrom, dateTo, refreshKey]);
 
   const totalPages = Math.max(1, Math.ceil(total / LIMIT));
 
@@ -118,14 +119,14 @@ function Page() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Bunch</div>
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Bunch Orders{accountId ? " for User" : ""}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Bunch Orders{accountId ? " for User" : ""}</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">
             {accountId ? "Viewing bunch orders for specific user" : "All bunch purchase orders with payment and shipping status."}
           </p>
         </div>
-        <button
+        <button aria-busy={exporting}
           onClick={handleExport}
           disabled={exporting}
           className="flex items-center gap-1.5 h-8 rounded-md bg-[#10B981] px-3 text-[12px] font-medium text-white hover:bg-[#059669] disabled:opacity-50"
@@ -251,7 +252,7 @@ function Page() {
         </div>
       </div>
 
-      {detail && <OrderDrawer order={detail} onClose={() => setDetail(null)} onUpdate={() => { setDetail(null); load(); }} />}
+      {detail && <OrderDrawer order={detail} onClose={() => setDetail(null)} onUpdate={() => { setDetail(null); setRefreshKey((key) => key + 1); }} />}
     </div>
   );
 }
@@ -344,7 +345,7 @@ function OrderDrawer({
   };
 
   const row = (label: string, value: React.ReactNode) => (
-    <div className="flex items-start justify-between gap-4 border-b border-[#F3F4F6] py-1.5 last:border-0">
+    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#F3F4F6] py-1.5 last:border-0">
       <span className="shrink-0 text-[11px] text-[#6B7280]">{label}</span>
       <span className="text-right text-[12px] font-medium">{value ?? "—"}</span>
     </div>
@@ -369,7 +370,7 @@ function OrderDrawer({
               </span>
             </div>
           </div>
-          <button onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
+          <button aria-label="Close panel" onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
         </div>
 
         {/* Action bar */}
@@ -465,7 +466,7 @@ function OrderDrawer({
                 <p className="text-[12px] text-[#92400E] mb-3">
                   This is a Cash on Delivery order. Confirm when payment has been received from the customer.
                 </p>
-                <button
+                <button aria-busy={loading}
                   onClick={handleConfirmCOD}
                   disabled={loading}
                   className="h-8 rounded-md bg-[#F59E0B] px-3 text-[12px] font-medium text-white hover:bg-[#D97706] disabled:opacity-60"
@@ -491,7 +492,7 @@ function OrderDrawer({
                   <button
                     onClick={handlePickup}
                     disabled={scheduling || !pickupDate}
-                    className="h-8 rounded-md bg-[#111827] px-3 text-[12px] font-medium text-white disabled:opacity-60"
+                    className="h-8 rounded-md bg-[#353583] px-3 text-[12px] font-medium text-white disabled:opacity-60"
                   >
                     {scheduling ? "Scheduling…" : "Schedule"}
                   </button>

@@ -208,9 +208,9 @@ function Page() {
 
   return (
     <div className="p-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Genres</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Genres</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">
             Product hierarchy tree synced from WINBDS. Read-only — managed via ERP push.
           </p>
@@ -386,7 +386,7 @@ function Page() {
               >
                 Cancel
               </button>
-              <button
+              <button aria-busy={deleting}
                 onClick={() => handleDelete(confirmDelete)}
                 disabled={deleting}
                 className="h-8 rounded-md bg-[#EF4444] px-3 text-[12px] font-medium text-white disabled:opacity-60"

@@ -93,9 +93,9 @@ function BlogPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Content</div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Blog</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Blog</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">{total} posts</p>
         </div>
         <button
@@ -234,13 +234,13 @@ function BlogCard({ post, onEdit, onDelete, onStatusChange, onPreview }: {
               </select>
               <ChevronDown className="pointer-events-none absolute right-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 text-[#9CA3AF]" />
             </div>
-            <button onClick={() => onPreview(post)} className="rounded-md p-1 text-[#6B7280] hover:bg-[#F3F4F6]">
+            <button aria-label="View details" onClick={() => onPreview(post)} className="rounded-md p-1 text-[#6B7280] hover:bg-[#F3F4F6]">
               <Eye className="h-3.5 w-3.5" />
             </button>
-            <button onClick={() => onEdit(post)} className="rounded-md p-1 text-[#6B7280] hover:bg-[#F3F4F6]">
+            <button aria-label="Edit" onClick={() => onEdit(post)} className="rounded-md p-1 text-[#6B7280] hover:bg-[#F3F4F6]">
               <Pencil className="h-3.5 w-3.5" />
             </button>
-            <button onClick={() => onDelete(post.id)} className="rounded-md p-1 text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#EF4444]">
+            <button aria-label="Delete" onClick={() => onDelete(post.id)} className="rounded-md p-1 text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#EF4444]">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -326,7 +326,7 @@ function BlogFormDrawer({ post, onClose, onSaved }: {
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4 shrink-0">
           <h2 className="text-[15px] font-semibold">{post ? "Edit Post" : "New Post"}</h2>
-          <button onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
+          <button aria-label="Close panel" onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -429,7 +429,7 @@ function BlogFormDrawer({ post, onClose, onSaved }: {
             <button type="button" onClick={onClose} className="h-8 rounded-md border border-[#E5E7EB] px-4 text-[12px] text-[#374151] hover:bg-[#F3F4F6]">
               Cancel
             </button>
-            <button type="submit" disabled={saving} className="h-8 rounded-md bg-[#4F46E5] px-4 text-[12px] font-medium text-white disabled:opacity-50 hover:bg-[#4338CA]">
+            <button aria-busy={saving} type="submit" disabled={saving} className="h-8 rounded-md bg-[#4F46E5] px-4 text-[12px] font-medium text-white disabled:opacity-50 hover:bg-[#4338CA]">
               {saving ? "Saving…" : post ? "Save Changes" : "Publish Post"}
             </button>
           </div>
@@ -445,7 +445,7 @@ function PreviewDrawer({ post, onClose }: { post: Blog; onClose: () => void }) {
       <div className="flex h-full w-full max-w-2xl flex-col bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4 shrink-0">
           <h2 className="text-[15px] font-semibold">Preview</h2>
-          <button onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
+          <button aria-label="Close panel" onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
             <X className="h-4 w-4" />
           </button>
         </div>

@@ -146,9 +146,9 @@ function TransactionsPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Payments</div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Transactions{accountId ? " for User" : ""}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Transactions{accountId ? " for User" : ""}</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">
             {accountId ? "Viewing transactions for specific user" : "View all payment transactions and their status."}
           </p>
@@ -276,7 +276,7 @@ function TransactionDrawer({
   const sub = transaction.orderItems.reduce((s, i) => s + i.price * i.quantity, 0);
 
   const row = (label: string, value: React.ReactNode) => (
-    <div className="flex items-start justify-between gap-4 border-b border-[#F3F4F6] py-1.5 last:border-0">
+    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#F3F4F6] py-1.5 last:border-0">
       <span className="shrink-0 text-[11px] text-[#6B7280]">{label}</span>
       <span className="text-right text-[12px] font-medium">{value ?? "—"}</span>
     </div>
@@ -296,7 +296,7 @@ function TransactionDrawer({
               {new Date(transaction.createdAt).toLocaleString("en-IN")} · <StatusBadge status={transaction.paymentStatus} colorMap={PAYMENT_COLOR} />
             </div>
           </div>
-          <button onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
+          <button aria-label="Close panel" onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
         </div>
 
         <div className="grid flex-1 grid-cols-3 gap-4 overflow-y-auto p-5">

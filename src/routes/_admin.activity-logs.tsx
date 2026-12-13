@@ -150,7 +150,7 @@ function ActivityLogsPage() {
 
         <button
           type="submit"
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-[#111827] px-4 text-[12px] font-semibold text-white shadow-sm hover:bg-[#1F2937]"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-[#353583] px-4 text-[12px] font-semibold text-white shadow-sm hover:bg-[#292966]"
         >
           <Filter className="h-4 w-4" /> Filter
         </button>

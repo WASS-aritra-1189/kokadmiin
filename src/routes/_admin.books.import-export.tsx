@@ -21,9 +21,9 @@ export function ImportExportPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Books</div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Import &amp; export</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Import &amp; export</h1>
           <p className="mt-1 max-w-2xl text-[13px] text-[#6B7280]">Move catalog data in and out — one-off uploads and scheduled feeds to partners or marketplaces.</p>
         </div>
       </div>
@@ -37,7 +37,7 @@ export function ImportExportPage() {
             <FileSpreadsheet className="mb-2 h-6 w-6 text-[#6B7280]" />
             <div className="text-[13px] font-medium">Drop a file here or click to browse</div>
             <div className="mt-1 text-[11px] text-[#6B7280]">Max 20 MB · UTF-8 encoding</div>
-            <button className="mt-3 h-8 rounded-md bg-[#111827] px-3 text-[12px] font-medium text-white">Select file</button>
+            <button className="mt-3 h-8 rounded-md bg-[#353583] px-3 text-[12px] font-medium text-white">Select file</button>
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
@@ -93,7 +93,7 @@ export function ImportExportPage() {
                 ))}
               </div>
             </div>
-            <button className="mt-2 h-9 w-full rounded-md bg-[#111827] text-[13px] font-medium text-white">Generate export</button>
+            <button className="mt-2 h-9 w-full rounded-md bg-[#353583] text-[13px] font-medium text-white">Generate export</button>
           </div>
         </div>
       </div>
@@ -147,7 +147,7 @@ export function ImportExportPage() {
             <div className="text-[13px] font-semibold">Scheduled exports</div>
             <div className="text-[11px] text-[#6B7280]">Recurring feeds pushed to marketplaces, analytics or partners.</div>
           </div>
-          <button className="h-8 rounded-md bg-[#111827] px-3 text-[12px] font-medium text-white">+ New schedule</button>
+          <button className="h-8 rounded-md bg-[#353583] px-3 text-[12px] font-medium text-white">+ New schedule</button>
         </div>
         <div className="divide-y divide-[#F3F4F6]">
           {scheduled.map((s) => (

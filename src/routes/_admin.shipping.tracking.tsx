@@ -42,7 +42,7 @@ function LiveTrackingPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Shipping</div>
-      <h1 className="text-[22px] font-semibold tracking-tight">Live Tracking</h1>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Live Tracking</h1>
       <p className="mt-1 text-[13px] text-[#6B7280]">Real-time shipment tracking via Shiprocket.</p>
 
       <div className="mt-5 grid grid-cols-5 gap-4">

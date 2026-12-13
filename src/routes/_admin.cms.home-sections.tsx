@@ -277,9 +277,9 @@ function HomeSectionsPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Content</div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Home Page Sections</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Home Page Sections</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">{total} sections · drag to reorder</p>
         </div>
         <button
@@ -407,13 +407,13 @@ function HomeSectionsPage() {
                   >
                     {section.isActive ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                   </button>
-                  <button
+                  <button aria-label="Edit"
                     onClick={() => { setEditing(section); setModalOpen(true); }}
                     className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
-                  <button
+                  <button aria-label="Delete"
                     onClick={() => handleDelete(section.id)}
                     className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#EF4444]"
                   >
@@ -858,7 +858,7 @@ function SectionModal({
             })()}
             <h2 className="text-[15px] font-semibold">{isNew ? "Add Section" : "Edit Section"}</h2>
           </div>
-          <button onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
+          <button aria-label="Close panel" onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -980,7 +980,7 @@ function SectionModal({
                           className="rounded px-1 text-[11px] text-[#9CA3AF] hover:text-[#374151] disabled:opacity-30">↑</button>
                         <button type="button" disabled={idx === pickedBooks.length - 1} onClick={() => moveBook(idx, idx + 1)}
                           className="rounded px-1 text-[11px] text-[#9CA3AF] hover:text-[#374151] disabled:opacity-30">↓</button>
-                        <button type="button" onClick={() => removeBook(b.id)}
+                        <button aria-label="Remove item" type="button" onClick={() => removeBook(b.id)}
                           className="rounded p-0.5 text-[#9CA3AF] hover:text-[#EF4444]"><X className="h-3 w-3" /></button>
                       </div>
                     </div>
@@ -1149,7 +1149,7 @@ function SectionModal({
                                 className="rounded px-1.5 py-0.5 text-[11px] text-[#9CA3AF] hover:text-[#374151] disabled:opacity-30">↑</button>
                               <button type="button" disabled={idx === pinnedBooks.length - 1} onClick={() => movePinnedBook(idx, idx + 1)}
                                 className="rounded px-1.5 py-0.5 text-[11px] text-[#9CA3AF] hover:text-[#374151] disabled:opacity-30">↓</button>
-                              <button type="button" onClick={() => removePinnedBook(b.id)}
+                              <button aria-label="Remove item" type="button" onClick={() => removePinnedBook(b.id)}
                                 className="rounded p-0.5 text-[#9CA3AF] hover:text-[#EF4444]"><X className="h-3 w-3" /></button>
                             </div>
                           </div>
@@ -1250,7 +1250,7 @@ function SectionModal({
 
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className="h-8 rounded-md border border-[#E5E7EB] px-4 text-[12px] text-[#374151] hover:bg-[#F3F4F6]">Cancel</button>
-            <button type="submit" disabled={saving}
+            <button aria-busy={saving} type="submit" disabled={saving}
               className="h-8 rounded-md bg-[#4F46E5] px-4 text-[12px] font-medium text-white disabled:opacity-50 hover:bg-[#4338CA]">
               {saving ? "Saving…" : isNew ? "Add Section" : "Save Changes"}
             </button>

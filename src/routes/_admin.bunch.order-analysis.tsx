@@ -330,19 +330,19 @@ function BunchOrderAnalysisPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Bunch</div>
-          <h1 className="mt-1 text-[22px] font-semibold tracking-tight">Bunch Order Analysis</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Bunch Order Analysis</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">Track revenue, fulfillment, customer mix, and order performance for bunch purchases.</p>
         </div>
         <div className="flex items-center gap-2">
           <select value={period} onChange={(event) => setPeriod(event.target.value)} className="h-8 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px]">
             {periods.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
           </select>
-          <button onClick={loadData} disabled={loading} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB] disabled:opacity-50"><RefreshCcw className="h-3.5 w-3.5" /> Refresh</button>
-          <div className="relative group">
-            <button className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB]">
+          <button aria-busy={loading} onClick={loadData} disabled={loading} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB] disabled:opacity-50"><RefreshCcw className="h-3.5 w-3.5" /> Refresh</button>
+          <details className="relative">
+            <summary className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB]">
               <Download className="h-3.5 w-3.5" /> Export
-            </button>
-            <div className="absolute right-0 top-full z-10 mt-1 hidden min-w-[150px] rounded-md border border-[#E5E7EB] bg-white py-1 shadow-lg group-hover:block">
+            </summary>
+            <div className="absolute right-0 top-full z-10 mt-1 min-w-[150px] rounded-md border border-[#E5E7EB] bg-white py-1 shadow-lg">
               <button
                 onClick={() => exportBunchPDF(period, sales, orders, revenueChartData, orderChartData, statuses, paymentMethods, locations)}
                 className="flex w-full items-center gap-2 px-3 py-1.5 text-[12px] text-[#374151] hover:bg-[#F9FAFB]"
@@ -356,7 +356,7 @@ function BunchOrderAnalysisPage() {
                 <FileSpreadsheet className="h-3.5 w-3.5" /> Export Excel
               </button>
             </div>
-          </div>
+          </details>
         </div>
       </div>
 

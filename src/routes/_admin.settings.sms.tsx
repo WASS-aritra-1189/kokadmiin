@@ -70,7 +70,7 @@ function SmsSettings() {
           </Select>
         </Field>
         <div>
-          <button className="h-9 rounded-md bg-[#111827] px-4 text-[12px] font-medium text-white hover:bg-[#1F2937]">
+          <button className="h-9 rounded-md bg-[#353583] px-4 text-[12px] font-medium text-white hover:bg-[#292966]">
             Send test SMS
           </button>
         </div>

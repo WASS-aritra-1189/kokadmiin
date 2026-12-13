@@ -75,7 +75,7 @@ function StaffPage() {
         </div>
         <button
           onClick={() => setSheet({ open: true, item: null })}
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-[#111827] px-4 text-[12px] font-semibold text-white shadow-sm hover:bg-[#1F2937]"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-[#353583] px-4 text-[12px] font-semibold text-white shadow-sm hover:bg-[#292966]"
         >
           <Plus className="h-4 w-4" /> Add user
         </button>
@@ -311,7 +311,7 @@ function StaffSheet({ item, onClose, onSaved }: { item: StaffDetail | null; onCl
             <div className="text-[11px] uppercase tracking-wider text-[#6B7280]">{isEdit ? "Edit user" : "Add user"}</div>
             <div className="mt-1 text-[17px] font-semibold text-[#111827]">{item ? `${item.firstName} ${item.lastName}` : "Create new user"}</div>
           </div>
-          <button onClick={onClose} className="rounded-full p-2 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
+          <button aria-label="Close panel" onClick={onClose} className="rounded-full p-2 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
@@ -398,7 +398,7 @@ function StaffSheet({ item, onClose, onSaved }: { item: StaffDetail | null; onCl
 
           <div className="flex items-center justify-end gap-3 border-t border-[#E5E7EB] px-5 py-4">
             <button type="button" onClick={onClose} className="h-10 rounded-xl border border-[#E5E7EB] bg-white px-4 text-[12px] font-medium text-[#374151]">Cancel</button>
-            <button type="submit" disabled={saving} className="h-10 rounded-xl bg-[#111827] px-4 text-[12px] font-medium text-white disabled:opacity-60">
+            <button aria-busy={saving} type="submit" disabled={saving} className="h-10 rounded-xl bg-[#353583] px-4 text-[12px] font-medium text-white disabled:opacity-60">
               {saving ? "Saving…" : isEdit ? "Update user" : "Add user"}
             </button>
           </div>
@@ -451,13 +451,13 @@ function ResetPasswordSheet({ item, onClose }: { item: StaffDetail; onClose: () 
             <div className="text-[11px] uppercase tracking-wider text-[#6B7280]">Reset password</div>
             <div className="mt-0.5 text-[15px] font-semibold text-[#111827]">{item.firstName} {item.lastName}</div>
           </div>
-          <button onClick={onClose} className="rounded-full p-2 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
+          <button aria-label="Close panel" onClick={onClose} className="rounded-full p-2 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-5">
           {done ? (
             <div className="py-4 text-center">
               <p className="text-[14px] font-semibold text-[#10B981]">Password reset successfully!</p>
-              <button onClick={onClose} className="mt-4 h-9 rounded-xl bg-[#111827] px-5 text-[12px] font-medium text-white">Close</button>
+              <button onClick={onClose} className="mt-4 h-9 rounded-xl bg-[#353583] px-5 text-[12px] font-medium text-white">Close</button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -496,8 +496,8 @@ function ResetPasswordSheet({ item, onClose }: { item: StaffDetail; onClose: () 
               <div className="flex gap-2 pt-1">
                 <button type="button" onClick={onClose}
                   className="h-10 flex-1 rounded-xl border border-[#E5E7EB] text-[12px] font-medium text-[#374151]">Cancel</button>
-                <button type="submit" disabled={saving}
-                  className="h-10 flex-1 rounded-xl bg-[#111827] text-[12px] font-medium text-white disabled:opacity-60">
+                <button aria-busy={saving} type="submit" disabled={saving}
+                  className="h-10 flex-1 rounded-xl bg-[#353583] text-[12px] font-medium text-white disabled:opacity-60">
                   {saving ? "Resetting…" : "Reset password"}
                 </button>
               </div>

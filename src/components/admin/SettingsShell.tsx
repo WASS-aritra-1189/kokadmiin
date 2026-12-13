@@ -1,8 +1,21 @@
-import { type ReactNode } from "react";
+import { cloneElement, isValidElement, useId, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  Settings2, Store, Building2, Receipt, CreditCard, Truck, Mail, MessageSquare,
-  Bell, DollarSign, Palette, DatabaseBackup, Wrench, ScrollText, ChevronRight,
+  Settings2,
+  Store,
+  Building2,
+  Receipt,
+  CreditCard,
+  Truck,
+  Mail,
+  MessageSquare,
+  Bell,
+  DollarSign,
+  Palette,
+  DatabaseBackup,
+  Wrench,
+  ScrollText,
+  ChevronRight,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -10,7 +23,12 @@ import { cn } from "@/lib/utils";
 export type SettingsNavItem = { label: string; to: string; icon: LucideIcon; desc: string };
 
 export const SETTINGS_NAV: SettingsNavItem[] = [
-  { label: "General", to: "/settings/general", icon: Settings2, desc: "Site name, timezone, defaults" },
+  {
+    label: "General",
+    to: "/settings/general",
+    icon: Settings2,
+    desc: "Site name, timezone, defaults",
+  },
 ];
 
 export function SettingsShell({
@@ -27,11 +45,13 @@ export function SettingsShell({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
-    <div className="flex min-h-[calc(100vh-3.5rem)]">
+    <div className="flex min-h-[calc(100dvh-4.5rem)]">
       {/* Secondary sidebar */}
       <aside className="hidden w-60 shrink-0 border-r border-[#E5E7EB] bg-white lg:block">
         <div className="border-b border-[#E5E7EB] px-4 py-3">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Configuration</div>
+          <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">
+            Configuration
+          </div>
           <div className="mt-0.5 text-[14px] font-semibold">Settings</div>
         </div>
         <nav className="p-2">
@@ -41,6 +61,7 @@ export function SettingsShell({
             return (
               <Link
                 key={item.to}
+                aria-current={active ? "page" : undefined}
                 to={item.to}
                 className={cn(
                   "group mb-0.5 flex items-start gap-2.5 rounded-md px-2.5 py-1.5 transition-colors",
@@ -49,10 +70,17 @@ export function SettingsShell({
                     : "text-[#374151] hover:bg-[#F9FAFB] hover:text-[#111827]",
                 )}
               >
-                <Icon className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", active ? "text-[#4F46E5]" : "text-[#9CA3AF]")} />
+                <Icon
+                  className={cn(
+                    "mt-0.5 h-3.5 w-3.5 shrink-0",
+                    active ? "text-[#4F46E5]" : "text-[#9CA3AF]",
+                  )}
+                />
                 <div className="min-w-0">
                   <div className="text-[12.5px] font-medium leading-tight">{item.label}</div>
-                  <div className="mt-0.5 truncate text-[10.5px] leading-tight text-[#9CA3AF]">{item.desc}</div>
+                  <div className="mt-0.5 truncate text-[10.5px] leading-tight text-[#9CA3AF]">
+                    {item.desc}
+                  </div>
                 </div>
               </Link>
             );
@@ -67,18 +95,26 @@ export function SettingsShell({
             <ChevronRight className="h-3 w-3" />
             <span className="font-medium text-[#374151]">{title}</span>
           </div>
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="text-[20px] font-semibold tracking-tight">{title}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
               <p className="mt-1 max-w-2xl text-[13px] text-[#6B7280]">{description}</p>
             </div>
             <div className="flex items-center gap-2">
               {actions ?? (
                 <>
-                  <button className="h-8 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB]">
+                  <button
+                    disabled
+                    title="This action is not available on this page"
+                    className="h-8 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB]"
+                  >
                     Discard
                   </button>
-                  <button className="h-8 rounded-md bg-[#111827] px-3 text-[12px] font-medium text-white hover:bg-[#1F2937]">
+                  <button
+                    disabled
+                    title="This action is not available on this page"
+                    className="h-8 rounded-md bg-[#353583] px-3 text-[12px] font-medium text-white hover:bg-[#292966]"
+                  >
                     Save changes
                   </button>
                 </>
@@ -106,13 +142,15 @@ export function Section({
   aside?: ReactNode;
 }) {
   return (
-    <section className="mb-6 grid gap-6 rounded-xl border border-[#E5E7EB] bg-white p-5 lg:grid-cols-[260px_1fr]">
+    <section className="mb-6 grid gap-6 rounded-2xl border border-[#dfe4ef] bg-white p-5 sm:p-6 xl:grid-cols-[240px_minmax(0,1fr)]">
       <div>
         <h2 className="text-[13.5px] font-semibold text-[#111827]">{title}</h2>
-        {description && <p className="mt-1 text-[12px] leading-relaxed text-[#6B7280]">{description}</p>}
+        {description && (
+          <p className="mt-1 text-[12px] leading-relaxed text-[#6B7280]">{description}</p>
+        )}
         {aside}
       </div>
-      <div className="space-y-4">{children}</div>
+      <div className="min-w-0 space-y-5">{children}</div>
     </section>
   );
 }
@@ -128,14 +166,47 @@ export function Field({
   children: ReactNode;
   cols?: 1 | 2;
 }) {
+  const generatedId = useId();
+  const control =
+    isValidElement<{ id?: string; "aria-describedby"?: string }>(children) &&
+    (typeof children.type === "string" ||
+      children.type === TextInput ||
+      children.type === TextArea ||
+      children.type === Select)
+      ? children
+      : null;
+  const controlId = control?.props.id || generatedId;
+  const content = control
+    ? cloneElement(control, {
+        id: controlId,
+        "aria-describedby":
+          [control.props["aria-describedby"], hint ? `${generatedId}-hint` : undefined]
+            .filter(Boolean)
+            .join(" ") || undefined,
+      })
+    : children;
   return (
     <div className={cn("grid gap-3", cols === 2 && "sm:grid-cols-2")}>
       <div className="sm:col-span-full">
-        <label className="text-[12px] font-medium text-[#374151]">{label}</label>
-        {hint && <div className="mt-0.5 text-[11px] text-[#9CA3AF]">{hint}</div>}
+        <label
+          htmlFor={control ? controlId : undefined}
+          className="text-[12px] font-medium text-[#374151]"
+        >
+          {label}
+        </label>
+        {hint && (
+          <div id={`${generatedId}-hint`} className="mt-0.5 text-[11px] text-[#9CA3AF]">
+            {hint}
+          </div>
+        )}
       </div>
-      <div className={cn("sm:col-span-full", cols === 2 && "sm:col-span-full sm:grid sm:grid-cols-2 sm:gap-3")}>
-        {children}
+      <div
+        className={cn(
+          "sm:col-span-full",
+          cols === 2 && "sm:col-span-full sm:grid sm:grid-cols-2 sm:gap-3",
+        )}
+      >
+        {content}
       </div>
     </div>
   );
@@ -165,10 +236,7 @@ export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
   );
 }
 
-export function Select({
-  children,
-  ...rest
-}: React.SelectHTMLAttributes<HTMLSelectElement>) {
+export function Select({ children, ...rest }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select
       {...rest}
@@ -199,7 +267,9 @@ export function Toggle({
 }) {
   const controlled = checked !== undefined;
   return (
-    <label className={`flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-[#E5E7EB] bg-[#FAFAF9] p-3 hover:bg-white ${disabled ? "opacity-60 pointer-events-none" : ""}`}>
+    <label
+      className={`flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-[#E5E7EB] bg-[#FAFAF9] p-3 hover:bg-white ${disabled ? "opacity-60 pointer-events-none" : ""}`}
+    >
       <div>
         <div className="text-[12.5px] font-medium text-[#111827]">{label}</div>
         {description && <div className="mt-0.5 text-[11.5px] text-[#6B7280]">{description}</div>}
@@ -207,10 +277,13 @@ export function Toggle({
       <span className="relative inline-flex h-5 w-9 shrink-0 items-center">
         <input
           type="checkbox"
-          {...(controlled ? { checked, onChange: (e) => onChange?.(e.target.checked) } : { defaultChecked })}
-          className="peer sr-only"
+          disabled={disabled}
+          {...(controlled
+            ? { checked, onChange: (e) => onChange?.(e.target.checked) }
+            : { defaultChecked })}
+          className="peer sr-only focus-visible:outline-none"
         />
-        <span className="h-5 w-9 rounded-full bg-[#E5E7EB] transition peer-checked:bg-[#4F46E5]" />
+        <span className="h-5 w-9 rounded-full bg-[#E5E7EB] transition peer-checked:bg-[#353583] peer-focus-visible:ring-2 peer-focus-visible:ring-[#5555a6] peer-focus-visible:ring-offset-2" />
         <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-4" />
       </span>
     </label>
@@ -232,7 +305,12 @@ export function Badge({
     info: "bg-[#EEF2FF] text-[#4F46E5]",
   } as const;
   return (
-    <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-medium", tones[tone])}>
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-medium",
+        tones[tone],
+      )}
+    >
       {children}
     </span>
   );

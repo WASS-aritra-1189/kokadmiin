@@ -92,7 +92,7 @@ function CustomerProfilePage() {
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Customers
         </button>
         <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Customer Profile</div>
-        <h1 className="text-[22px] font-semibold tracking-tight">{profile?.name ?? profile?.loginId ?? "—"}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{profile?.name ?? profile?.loginId ?? "—"}</h1>
         <p className="mt-0.5 text-[13px] text-[#6B7280]">Account ID: {accountId}</p>
       </div>
 

@@ -51,7 +51,7 @@ function FeaturedCell({ row, onSaved }: { row: any; onSaved: () => void }) {
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center gap-1.5">
-        <button onClick={toggle} disabled={saving}
+        <button aria-busy={saving} onClick={toggle} disabled={saving}
           className={"rounded-full px-2 py-0.5 text-[10px] font-medium transition-colors disabled:opacity-50 " +
             (row.isFeatured ? "bg-[#DBEAFE] text-[#1D4ED8] hover:bg-[#BFDBFE]" : "bg-[#F3F4F6] text-[#6B7280] hover:bg-[#E5E7EB]")}>
           {row.isFeatured ? "⭐ Yes" : "☆ No"}
@@ -64,7 +64,7 @@ function FeaturedCell({ row, onSaved }: { row: any; onSaved: () => void }) {
               placeholder="#"
               className={"h-6 w-10 rounded border bg-white px-1.5 text-[11px] text-center outline-none focus:border-[#4F46E5] " +
                 (error ? "border-[#EF4444]" : "border-[#E5E7EB]")} />
-            <button onClick={save} disabled={saving}
+            <button aria-busy={saving} onClick={save} disabled={saving}
               className="h-6 rounded bg-[#DBEAFE] px-1.5 text-[10px] font-medium text-[#1D4ED8] hover:bg-[#BFDBFE] disabled:opacity-50">
               ✓
             </button>

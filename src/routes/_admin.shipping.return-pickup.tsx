@@ -117,7 +117,7 @@ function ReturnPickupPage() {
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Shipping</div>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Return & Exchange Pickup</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Return & Exchange Pickup</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">Schedule Shiprocket reverse pickups for approved returns and exchanges.</p>
         </div>
         <button onClick={load} className="flex items-center gap-1.5 rounded-md border border-[#E5E7EB] px-2.5 py-1.5 text-[11px] font-medium hover:bg-[#F9FAFB]">
@@ -166,7 +166,7 @@ function ReturnPickupPage() {
                   <div className="divide-y divide-[#F3F4F6]">
                     {pendingReturns.map((r) => (
                       <div key={r.id} className="px-4 py-4">
-                        <div className="flex items-start justify-between gap-4">
+                        <div className="flex flex-wrap items-start justify-between gap-4">
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-mono text-[11px] font-semibold text-[#4F46E5]">{r.order?.orderNumber ?? r.orderId.slice(0, 8)}</span>
@@ -215,7 +215,7 @@ function ReturnPickupPage() {
                   <div className="divide-y divide-[#F3F4F6]">
                     {scheduledReturns.map((r) => (
                       <div key={r.id} className="px-4 py-4">
-                        <div className="flex items-start justify-between gap-4">
+                        <div className="flex flex-wrap items-start justify-between gap-4">
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-mono text-[11px] font-semibold text-[#4F46E5]">{r.order?.orderNumber ?? r.orderId.slice(0, 8)}</span>
@@ -269,7 +269,7 @@ function ReturnPickupPage() {
                   <div className="divide-y divide-[#F3F4F6]">
                     {pendingExchanges.map((e) => (
                       <div key={e.id} className="px-4 py-4">
-                        <div className="flex items-start justify-between gap-4">
+                        <div className="flex flex-wrap items-start justify-between gap-4">
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-mono text-[11px] font-semibold text-[#4F46E5]">{e.order?.orderNumber ?? e.orderId.slice(0, 8)}</span>
@@ -325,7 +325,7 @@ function ReturnPickupPage() {
                   <div className="divide-y divide-[#F3F4F6]">
                     {scheduledExchanges.map((e) => (
                       <div key={e.id} className="px-4 py-4">
-                        <div className="flex items-start justify-between gap-4">
+                        <div className="flex flex-wrap items-start justify-between gap-4">
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-mono text-[11px] font-semibold text-[#4F46E5]">{e.order?.orderNumber ?? e.orderId.slice(0, 8)}</span>

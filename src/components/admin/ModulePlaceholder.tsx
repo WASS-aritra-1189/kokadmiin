@@ -1,4 +1,5 @@
-import { Sparkles } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, Layers3 } from "lucide-react";
 
 export function ModulePlaceholder({
   title,
@@ -11,48 +12,30 @@ export function ModulePlaceholder({
 }) {
   return (
     <div className="p-6">
-      <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">
-        {group}
-      </div>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
-          <p className="mt-1 max-w-2xl text-[13px] text-[#6B7280]">
-            {description ?? `Configure and manage ${title.toLowerCase()} for your bookstore.`}
-          </p>
+      <p className="text-xs font-medium uppercase tracking-wider text-[#687087]">{group}</p>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+      <p className="mt-2 max-w-xl text-sm leading-6 text-[#687087]">
+        {description || `Manage ${title.toLowerCase()} for your bookstore.`}
+      </p>
+      <section className="mt-7 flex min-h-80 flex-col items-center justify-center rounded-2xl border border-[#dfe4ef] bg-white px-6 py-12 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#ededfa] text-[#353583]">
+          <Layers3 className="h-7 w-7" />
         </div>
-        <div className="flex items-center gap-2">
-          <button className="h-8 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB]">
-            Import
-          </button>
-          <button className="h-8 rounded-md bg-[#111827] px-3 text-[12px] font-medium text-white hover:bg-[#1F2937]">
-            + New
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="rounded-lg border border-[#E5E7EB] bg-white p-4">
-            <div className="mb-3 h-6 w-24 rounded bg-[#F3F4F6]" />
-            <div className="h-3 w-full rounded bg-[#F3F4F6]" />
-            <div className="mt-2 h-3 w-3/4 rounded bg-[#F3F4F6]" />
-            <div className="mt-4 h-16 rounded bg-gradient-to-br from-[#FAFAF9] to-[#F3F4F6]" />
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-8 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E5E7EB] bg-white/60 p-12 text-center">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EEF2FF] text-[#4F46E5]">
-          <Sparkles className="h-4 w-4" />
-        </div>
-        <div className="mt-3 text-[14px] font-medium">Module scaffolded</div>
-        <p className="mt-1 max-w-md text-[12px] text-[#6B7280]">
-          The <span className="font-medium text-[#374151]">{title}</span> module is wired into
-          navigation and permissions. Detailed workflows and data tables will land here in the
-          next release.
+        <h2 className="mt-5 text-xl font-semibold text-[#252747]">
+          This section isn’t available yet
+        </h2>
+        <p className="mt-3 max-w-md text-sm leading-6 text-[#687087]">
+          There are no actions available in this section. Use the navigation to continue managing
+          your bookstore.
         </p>
-      </div>
+        <Link
+          to="/dashboard"
+          className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#dfe4ef] px-4 text-sm font-medium text-[#353583] transition hover:bg-[#ededfa]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to overview
+        </Link>
+      </section>
     </div>
   );
 }

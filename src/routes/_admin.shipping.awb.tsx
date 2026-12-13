@@ -31,7 +31,7 @@ function AwbPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Shipping</div>
-      <h1 className="text-[22px] font-semibold tracking-tight">AWB Numbers</h1>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">AWB Numbers</h1>
       <p className="mt-1 text-[13px] text-[#6B7280]">All assigned Air Waybill numbers from Shiprocket.</p>
 
       <div className="mt-5 overflow-hidden rounded-lg border border-[#E5E7EB] bg-white">

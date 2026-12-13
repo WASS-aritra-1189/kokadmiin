@@ -1,268 +1,396 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { pagesService, PAGE_TYPES, type Page } from "@/services/pages.service";
 import { toast } from "sonner";
-import { FileText, Edit, Plus, X, ChevronDown } from "lucide-react";
+import { FileText, Pencil, Plus, X, Loader2, ShieldCheck } from "lucide-react";
+import { WorkspaceDrawer } from "@/components/admin/WorkspaceDrawer";
+import { ListSearch, SearchMatch } from "@/components/admin/ListTools";
+import { PaginationBar } from "@/components/ui/pagination-bar";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { sanitizePolicyHtml } from "@/lib/policy-html";
+import { getErrorMessage } from "@/lib/axios";
+
+const PolicyEditor = lazy(() =>
+  import("@/components/admin/PolicyEditor").then((module) => ({ default: module.PolicyEditor })),
+);
+const emptyForm = { title: "", pageType: "ABOUT_US", description: "" };
+const LIMIT = 20;
 
 export const Route = createFileRoute("/_admin/settings/pages")({
   component: PagesSettings,
-  head: () => ({ meta: [{ title: "Pages — BookAdmin" }] }),
+  head: () => ({ meta: [{ title: "Pages — KOK Books" }] }),
 });
 
 function PagesSettings() {
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [pages, setPages] = useState<Page[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editPage, setEditPage] = useState<Page | null>(null);
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("");
-  const limit = 20;
-
-  const [formData, setFormData] = useState({
-    title: "",
-    pageType: "ABOUT_US",
-    description: "",
-  });
-
-  useEffect(() => {
-    loadPages();
-  }, [page, statusFilter]);
-
-  const loadPages = async () => {
-    try {
-      setLoading(true);
-      const res = await pagesService.getAll({
+  const [query, setQuery] = useState("");
+  const settledQuery = useDebouncedValue(query);
+  const [pendingStatus, setPendingStatus] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [formData, setFormData] = useState(emptyForm);
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
+    queryKey: ["content-pages", page, statusFilter, settledQuery],
+    queryFn: () =>
+      pagesService.getAll({
         page,
-        limit,
-        status: statusFilter ? [statusFilter] : undefined,
-      });
-      setPages(res.data || []);
-    } catch (error) {
-    } finally {
-      setLoading(false);
-    }
+        limit: LIMIT,
+        ...(statusFilter ? { status: [statusFilter] } : {}),
+        ...(settledQuery ? { search: settledQuery } : {}),
+      }),
+    enabled: query === settledQuery,
+  });
+  const pages = data?.data || [];
+  const total = data?.total ?? pages.length;
+  const busy = isLoading || isFetching || query !== settledQuery;
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditPage(null);
+    setFormData(emptyForm);
+    setSaveError(null);
   };
-
-  const handleSave = async () => {
+  const openForm = (record?: Page) => {
+    setEditPage(record || null);
+    setFormData(
+      record
+        ? {
+            title: record.title || "",
+            pageType: record.pageType || "ABOUT_US",
+            description: record.description || "",
+          }
+        : emptyForm,
+    );
+    setSaveError(null);
+    setShowForm(true);
+  };
+  const handleSave = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (saving || !formData.title.trim()) return;
+    setSaving(true);
+    setSaveError(null);
     try {
-      setSaving(true);
-      const dataToSave = Object.fromEntries(
-        Object.entries(formData).filter(([_, value]) => value !== "")
-      );
-
-      if (editPage?.id) {
-        await pagesService.update(editPage.id, dataToSave);
-        toast.success("Page saved successfully");
-      } else {
-        await pagesService.create(dataToSave);
-        toast.success("Page created successfully");
-      }
-      handleCancel();
-      loadPages();
-    } catch (error: any) {
-      const msg = error?.response?.data?.data?.errors?.[0] || error?.response?.data?.message || "Failed to save page";
-      toast.error(msg);
+      const payload = {
+        title: formData.title.trim(),
+        pageType: formData.pageType,
+        description: sanitizePolicyHtml(formData.description),
+      };
+      if (editPage) await pagesService.update(editPage.id, payload);
+      else await pagesService.create(payload);
+      toast.success(editPage ? "Page saved successfully" : "Page created successfully");
+      closeForm();
+      if (!editPage && page !== 1) setPage(1);
+      else await refetch();
+    } catch (error: unknown) {
+      setSaveError(getErrorMessage(error));
     } finally {
       setSaving(false);
     }
   };
-
-  const handleEdit = (page: Page) => {
-    setEditPage(page);
-    setFormData({
-      title: page.title || "",
-      pageType: page.pageType || "ABOUT_US",
-      description: page.description || "",
-    });
-    setShowForm(true);
-  };
-
-  const handleCancel = () => {
-    setShowForm(false);
-    setEditPage(null);
-    setFormData({ title: "", pageType: "ABOUT_US", description: "" });
-  };
-
-  const updateField = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "ACTIVE": return "bg-[#DCFCE7] text-[#166534]";
-      case "DEACTIVE": return "bg-[#F3F4F6] text-[#4B5563]";
-      default: return "bg-[#FEF9C3] text-[#854D0E]";
-    }
-  };
-
-  const handleStatusChange = async (pageId: string, status: string) => {
+  const handleStatusChange = async (id: string, status: string) => {
+    if (pendingStatus) return;
+    setPendingStatus(id);
     try {
-      await pagesService.updateStatus(pageId, status);
+      await pagesService.updateStatus(id, status);
       toast.success("Status updated successfully");
-      loadPages();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Failed to update status");
+      await refetch();
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setPendingStatus(null);
     }
   };
 
   return (
     <div className="p-6">
-      <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Content</div>
-      <div className="flex items-start justify-between">
+      <p className="text-[11px] font-medium uppercase tracking-wider text-[#687087]">Content</p>
+      <div className="mt-1 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Pages</h1>
-          <p className="mt-1 text-[13px] text-[#6B7280]">{pages.length} pages</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Pages</h1>
+          <p role="status" className="mt-2 text-sm text-[#687087]">
+            {busy
+              ? "Loading pages…"
+              : isError
+                ? "Pages could not be loaded"
+                : `${total} ${total === 1 ? "page" : "pages"}`}
+          </p>
         </div>
-        {!showForm && (
-          <button
-            onClick={() => setShowForm(true)}
-            className="flex items-center gap-1.5 h-8 rounded-md bg-[#4F46E5] px-3 text-[12px] font-medium text-white hover:bg-[#4338CA]"
-          >
-            <Plus className="h-3.5 w-3.5" /> Add New Page
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => openForm()}
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#353583] px-4 text-sm font-medium text-white hover:bg-[#292966]"
+        >
+          <Plus className="h-4 w-4" />
+          Add New Page
+        </button>
       </div>
-
-      {/* Filter bar */}
-      <div className="mt-5 flex items-center gap-2">
-        <div className="relative">
+      <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-[#dfe4ef] bg-white p-4">
+        <ListSearch
+          label="Search pages"
+          placeholder="Search page titles…"
+          value={query}
+          busy={busy}
+          onChange={(value) => {
+            setQuery(value);
+            setPage(1);
+          }}
+        />
+        <label className="flex items-center gap-2 text-xs text-[#687087]">
+          Status
           <select
+            aria-label="Filter pages by status"
             value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-            className="h-8 appearance-none rounded-md border border-[#E5E7EB] bg-white pl-2 pr-6 text-[12px] text-[#374151] outline-none focus:border-[#4F46E5]"
+            onChange={(event) => {
+              setStatusFilter(event.target.value);
+              setPage(1);
+            }}
+            className="h-10 rounded-lg border bg-white px-3 text-xs text-[#444762]"
           >
-            <option value="">All Statuses</option>
+            <option value="">All statuses</option>
             <option value="ACTIVE">Active</option>
             <option value="DEACTIVE">Deactive</option>
             <option value="PENDING">Pending</option>
           </select>
-          <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-[#9CA3AF]" />
-        </div>
+        </label>
+        {(query || statusFilter) && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setStatusFilter("");
+              setPage(1);
+            }}
+            className="text-xs font-medium text-[#353583] hover:underline"
+          >
+            Reset filters
+          </button>
+        )}
       </div>
-
-      {/* Form Modal */}
-      {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4" onClick={handleCancel}>
-          <div className="w-full max-w-2xl rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4">
-              <h2 className="text-[15px] font-semibold">{editPage ? "Edit Page" : "New Page"}</h2>
-              <button onClick={handleCancel} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={(e) => { e.preventDefault(); handleSave(); }} className="p-5 space-y-4">
-              <div>
-                <label className="text-[11px] font-medium text-[#374151] mb-1 block">Page Title</label>
-                <input
-                  type="text"
-                  value={formData.title}
-                  onChange={(e) => updateField("title", e.target.value)}
-                  placeholder="Enter page title"
-                  className="h-9 w-full rounded-md border border-[#E5E7EB] px-3 text-[13px] outline-none focus:border-[#4F46E5]"
-                />
-              </div>
-
-              <div>
-                <label className="text-[11px] font-medium text-[#374151] mb-1 block">Page Type</label>
-                <div className="relative">
-                  <select
-                    value={formData.pageType}
-                    onChange={(e) => updateField("pageType", e.target.value)}
-                    className="h-9 w-full appearance-none rounded-md border border-[#E5E7EB] bg-white pl-3 pr-8 text-[13px] outline-none focus:border-[#4F46E5]"
-                  >
-                    {PAGE_TYPES.map(type => (
-                      <option key={type.value} value={type.value}>{type.label}</option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
+      <div className="mt-4 overflow-hidden rounded-2xl border border-[#dfe4ef] bg-white">
+        {busy ? (
+          <div
+            role="status"
+            className="flex items-center justify-center gap-2 p-12 text-sm text-[#687087]"
+          >
+            <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" />
+            Loading pages…
+          </div>
+        ) : isError ? (
+          <div role="alert" className="p-10 text-center text-sm text-[#b3261e]">
+            Could not load pages.{" "}
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="font-semibold underline"
+            >
+              Try again
+            </button>
+          </div>
+        ) : !pages.length ? (
+          <div className="flex flex-col items-center p-12 text-center">
+            <FileText className="h-9 w-9 text-[#a5a7c8]" />
+            <h2 className="mt-4 text-base font-semibold text-[#444762]">No pages found</h2>
+            <p className="mt-2 text-sm text-[#687087]">
+              {query || statusFilter
+                ? "Try another search or reset your filters."
+                : "Add a page to manage your store’s policies and information."}
+            </p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-[#edf0f6]">
+            {pages.map((record) => (
+              <li
+                key={record.id}
+                className="flex flex-wrap items-center justify-between gap-4 p-4 transition hover:bg-[#fafbfe] sm:px-5"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ededfa] text-[#353583]">
+                    <FileText className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => openForm(record)}
+                      className="break-words rounded text-left text-sm font-semibold text-[#252747] underline-offset-4 hover:underline"
+                    >
+                      <SearchMatch text={record.title} query={query} />
+                    </button>
+                    <p className="mt-1 text-xs text-[#687087]">
+                      {PAGE_TYPES.find((type) => type.value === record.pageType)?.label ||
+                        record.pageType}
+                    </p>
+                  </div>
                 </div>
-              </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <select
+                    aria-label={`Status for ${record.title}`}
+                    value={record.status}
+                    disabled={!!pendingStatus}
+                    onChange={(event) => void handleStatusChange(record.id, event.target.value)}
+                    className={`h-9 rounded-lg border border-[#dfe4ef] px-3 text-xs ${record.status === "ACTIVE" ? "bg-[#eff8f1] text-[#137333]" : record.status === "PENDING" ? "bg-[#fff8e5] text-[#946600]" : "bg-[#f3f4f6] text-[#687087]"}`}
+                  >
+                    <option value="ACTIVE">Active</option>
+                    <option value="DEACTIVE">Deactive</option>
+                    <option value="PENDING">Pending</option>
+                  </select>
+                  {pendingStatus === record.id && (
+                    <Loader2 aria-label="Updating status" className="h-4 w-4 animate-spin" />
+                  )}
+                  <button
+                    type="button"
+                    aria-label={`Edit ${record.title}`}
+                    onClick={() => openForm(record)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#dfe4ef] px-3 text-xs font-medium text-[#353583] hover:bg-[#ededfa]"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    Edit
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!busy && !isError && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#edf0f6] px-5 py-3 text-xs text-[#687087]">
+            <span>
+              {pages.length} shown · {total} total
+            </span>
+            <PaginationBar
+              page={page}
+              totalPages={Math.max(1, Math.ceil(total / LIMIT))}
+              onPageChange={setPage}
+            />
+          </div>
+        )}
+      </div>
+      <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-[#687087]">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+        Manage policy content here and use each page’s status to control its availability.
+      </p>
 
+      {showForm && (
+        <WorkspaceDrawer
+          title={editPage ? "Edit Page" : "Add New Page"}
+          description="Write and format your page content, preview it, and save your changes."
+          busy={saving}
+          onClose={closeForm}
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-[#dfe4ef] px-5 py-4">
+            <div>
+              <p className="text-xs text-[#687087]">Content / Pages</p>
+              <h2 className="mt-1 text-lg font-semibold text-[#252747]">
+                {editPage ? "Edit Page" : "Add New Page"}
+              </h2>
+            </div>
+            <button
+              type="button"
+              aria-label="Close page editor"
+              disabled={saving}
+              onClick={closeForm}
+              className="rounded-lg p-2 text-[#687087] hover:bg-[#ededfa]"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <form onSubmit={handleSave} className="flex min-h-0 flex-1 flex-col">
+            <fieldset disabled={saving} className="min-w-0 flex-1 space-y-5 overflow-y-auto p-5">
+              {saveError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-[#f2b8b5] bg-[#fff4f2] p-3 text-sm text-[#b3261e]"
+                >
+                  {saveError}
+                </div>
+              )}
               <div>
-                <label className="text-[11px] font-medium text-[#374151] mb-1 block">Content</label>
-                <textarea
-                  value={formData.description}
-                  onChange={(e) => updateField("description", e.target.value)}
-                  placeholder="Enter page content (HTML supported)"
-                  className="min-h-[200px] w-full rounded-md border border-[#E5E7EB] px-3 py-2 text-[13px] outline-none focus:border-[#4F46E5] font-mono"
+                <label
+                  htmlFor="page-title"
+                  className="mb-2 block text-xs font-semibold text-[#444762]"
+                >
+                  Page Title <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="page-title"
+                  type="text"
+                  required
+                  value={formData.title}
+                  onChange={(event) =>
+                    setFormData((current) => ({ ...current, title: event.target.value }))
+                  }
+                  placeholder="e.g. Privacy Policy"
+                  className="h-11 w-full border bg-white px-3 text-sm"
                 />
               </div>
-
-              <div className="flex justify-end gap-2 pt-2">
+              <div>
+                <label
+                  htmlFor="page-type"
+                  className="mb-2 block text-xs font-semibold text-[#444762]"
+                >
+                  Page Type
+                </label>
+                <select
+                  id="page-type"
+                  value={formData.pageType}
+                  onChange={(event) =>
+                    setFormData((current) => ({ ...current, pageType: event.target.value }))
+                  }
+                  className="h-11 w-full border bg-white px-3 text-sm"
+                >
+                  {!PAGE_TYPES.some((type) => type.value === formData.pageType) && (
+                    <option value={formData.pageType}>{formData.pageType}</option>
+                  )}
+                  {PAGE_TYPES.map((type) => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <Suspense
+                fallback={
+                  <div role="status" className="rounded-xl border p-8 text-sm text-[#687087]">
+                    Loading rich text editor…
+                  </div>
+                }
+              >
+                <PolicyEditor
+                  value={formData.description}
+                  onChange={(description) =>
+                    setFormData((current) => ({ ...current, description }))
+                  }
+                  disabled={saving}
+                />
+              </Suspense>
+            </fieldset>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#dfe4ef] bg-[#fafbfe] px-5 py-4">
+              <span className="text-xs text-[#687087]">Changes are saved with Save Page.</span>
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleCancel}
-                  className="h-8 rounded-md border border-[#E5E7EB] px-4 text-[12px] text-[#374151] hover:bg-[#F3F4F6]"
+                  onClick={closeForm}
+                  disabled={saving}
+                  className="h-10 rounded-lg border border-[#dfe4ef] bg-white px-4 text-xs font-medium text-[#555570]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={saving || !formData.title}
-                  className="h-8 rounded-md bg-[#111827] px-4 text-[12px] font-medium text-white disabled:opacity-50 hover:bg-[#1F2937]"
+                  disabled={saving || !formData.title.trim()}
+                  aria-busy={saving}
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#353583] px-4 text-xs font-semibold text-white hover:bg-[#292966] disabled:opacity-50"
                 >
-                  {saving ? "Saving..." : "Save Page"}
+                  {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {saving ? "Saving…" : "Save Page"}
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
+            </div>
+          </form>
+        </WorkspaceDrawer>
       )}
-
-      {/* Pages List */}
-      <div className="mt-4">
-        {loading ? (
-          <div className="flex items-center justify-center py-20 text-[#6B7280]">
-            <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600 mr-2"></div>
-            <span className="text-[13px]">Loading pages…</span>
-          </div>
-        ) : pages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-[#9CA3AF]">
-            <FileText className="h-10 w-10 mb-2 opacity-30" />
-            <span className="text-[13px]">No pages found.</span>
-          </div>
-        ) : (
-          <div className="divide-y divide-[#F3F4F6] rounded-lg border border-[#E5E7EB] bg-white">
-            {pages.map((page) => (
-              <div key={page.id} className="flex items-center justify-between gap-4 p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#EEF2FF] text-[#4F46E5]">
-                    <FileText className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="text-[13px] font-medium text-[#111827]">{page.title}</div>
-                    <div className="text-[11.5px] text-[#6B7280]">
-                      {PAGE_TYPES.find(t => t.value === page.pageType)?.label || page.pageType}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="relative">
-                    <select
-                      value={page.status}
-                      onChange={(e) => handleStatusChange(page.id, e.target.value)}
-                      className={`h-6 appearance-none rounded border border-[#E5E7EB] bg-white pl-1.5 pr-5 text-[10px] outline-none focus:border-[#4F46E5] ${getStatusColor(page.status).split(' ')[1]}`}
-                    >
-                      <option value="ACTIVE">Active</option>
-                      <option value="DEACTIVE">Deactive</option>
-                      <option value="PENDING">Pending</option>
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 text-[#9CA3AF]" />
-                  </div>
-                  <button
-                    onClick={() => handleEdit(page)}
-                    className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"
-                  >
-                    <Edit className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
     </div>
   );
 }

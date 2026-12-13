@@ -64,7 +64,7 @@ export function DateRangeFilter({ from, to, onFromChange, onToChange, onClear }:
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5">
       {/* Preset buttons */}
       {PRESETS.map((p) => (
         <button
@@ -84,14 +84,15 @@ export function DateRangeFilter({ from, to, onFromChange, onToChange, onClear }:
       <div className="h-5 w-px bg-[#E5E7EB]" />
 
       {/* Custom range */}
-      <div className="flex items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1">
+      <div className="flex max-w-full flex-wrap items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1">
         <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#6B7280]" />
         <input
           type="date"
           value={from}
           max={to || undefined}
           onChange={(e) => onFromChange(e.target.value)}
-          className="h-6 w-[120px] bg-transparent text-[12px] text-[#111827] outline-none"
+          className="h-6 min-w-0 w-[105px] bg-transparent text-[12px] text-[#111827] outline-none"
+          aria-label="Filter start date"
           title="From date"
         />
         <span className="text-[11px] text-[#9CA3AF]">–</span>
@@ -100,7 +101,8 @@ export function DateRangeFilter({ from, to, onFromChange, onToChange, onClear }:
           value={to}
           min={from || undefined}
           onChange={(e) => onToChange(e.target.value)}
-          className="h-6 w-[120px] bg-transparent text-[12px] text-[#111827] outline-none"
+          className="h-6 min-w-0 w-[105px] bg-transparent text-[12px] text-[#111827] outline-none"
+          aria-label="Filter end date"
           title="To date"
         />
       </div>

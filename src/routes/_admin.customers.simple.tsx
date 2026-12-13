@@ -168,7 +168,7 @@ function SimpleCustomersPage() {
                 <span className="text-blue-600">{selectedCustomer?.name || selectedCustomer?.loginId}</span>
               </h2>
             </div>
-            <button
+            <button aria-label="Close panel"
               onClick={backToList}
               className="rounded-lg p-2 hover:bg-gray-100"
             >

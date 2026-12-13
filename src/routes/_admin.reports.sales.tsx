@@ -93,19 +93,19 @@ function SalesReportPage() {
 
   return (
     <div className="p-6">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Reports</div>
-          <h1 className="mt-1 text-[22px] font-semibold tracking-tight">Sales Report</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Sales Report</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">Track sales performance, revenue trends, and payment analysis.</p>
         </div>
         <div className="flex items-center gap-2">
           <DashboardDateFilter value={date} onChange={setDate} />
-          <div className="relative group">
-            <button className="flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium">
+          <details className="relative">
+            <summary className="flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium">
               <Download className="h-3.5 w-3.5" />Export
-            </button>
-            <div className="absolute right-0 top-full mt-1 hidden min-w-[140px] rounded-md border border-[#E5E7EB] bg-white py-1 shadow-lg group-hover:block z-10">
+            </summary>
+            <div className="absolute right-0 top-full mt-1 min-w-[140px] rounded-md border border-[#E5E7EB] bg-white py-1 shadow-lg z-10">
               <button
                 onClick={handleExportPDF}
                 className="flex w-full items-center gap-2 px-3 py-1.5 text-[12px] text-[#374151] hover:bg-[#F9FAFB]"
@@ -119,7 +119,7 @@ function SalesReportPage() {
                 <FileSpreadsheet className="h-3.5 w-3.5" />Export Excel
               </button>
             </div>
-          </div>
+          </details>
         </div>
       </div>
 

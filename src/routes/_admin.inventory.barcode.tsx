@@ -17,14 +17,14 @@ export function BarcodePage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Inventory</div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Barcode &amp; QR labels</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Barcode &amp; QR labels</h1>
           <p className="mt-1 max-w-2xl text-[13px] text-[#6B7280]">Generate scannable labels for shelf, receiving and PoS workflows. Supports EAN-13, CODE-128, ITF-14 and QR.</p>
         </div>
         <div className="flex items-center gap-2">
           <button className="flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-2.5 text-[12px] font-medium">Download PDF</button>
-          <button className="flex h-8 items-center gap-1.5 rounded-md bg-[#111827] px-2.5 text-[12px] font-medium text-white"><Printer className="h-3.5 w-3.5" />Print {totalLabels} labels</button>
+          <button className="flex h-8 items-center gap-1.5 rounded-md bg-[#353583] px-2.5 text-[12px] font-medium text-white"><Printer className="h-3.5 w-3.5" />Print {totalLabels} labels</button>
         </div>
       </div>
 
@@ -109,15 +109,15 @@ export function BarcodePage() {
                   <div className="text-[9px] text-[#6B7280]">{b.author}</div>
                   <div className="mt-2 flex items-end justify-between gap-2">
                     {format === "QR Code" ? (
-                      <div className="grid h-14 w-14 flex-shrink-0 grid-cols-6 grid-rows-6 gap-[1px] bg-[#111827] p-[2px]">
+                      <div className="grid h-14 w-14 flex-shrink-0 grid-cols-6 grid-rows-6 gap-[1px] bg-[#353583] p-[2px]">
                         {Array.from({ length: 36 }).map((_, i) => (
-                          <div key={i} className={((i * 7 + b.isbn.length) % 3) === 0 ? "bg-white" : "bg-[#111827]"} />
+                          <div key={i} className={((i * 7 + b.isbn.length) % 3) === 0 ? "bg-white" : "bg-[#353583]"} />
                         ))}
                       </div>
                     ) : (
                       <div className="flex h-10 flex-1 items-end gap-[1px]">
                         {Array.from({ length: 40 }).map((_, i) => (
-                          <div key={i} className="bg-[#111827]" style={{ width: 2, height: (i * 7 + b.isbn.charCodeAt(i % b.isbn.length)) % 2 === 0 ? "100%" : "70%" }} />
+                          <div key={i} className="bg-[#353583]" style={{ width: 2, height: (i * 7 + b.isbn.charCodeAt(i % b.isbn.length)) % 2 === 0 ? "100%" : "70%" }} />
                         ))}
                       </div>
                     )}

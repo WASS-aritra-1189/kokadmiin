@@ -64,9 +64,9 @@ function CompanySettings() {
         toast.success("Company settings saved successfully");
       } else {
         // Create with default title if no setting exists
-        const newSetting = await settingsService.create({ 
+        const newSetting = await settingsService.create({
           title: "Default Settings",
-          ...dataToSave 
+          ...dataToSave
         });
         setSetting(newSetting);
         toast.success("Company settings created successfully");
@@ -103,15 +103,15 @@ function CompanySettings() {
       description="Legal entity, registered address and compliance identifiers used on invoices and shipping labels."
       actions={
         <>
-          <button 
+          <button aria-busy={saving}
             className="h-8 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB]"
             onClick={loadSettings}
             disabled={saving}
           >
             Discard
           </button>
-          <button 
-            className="h-8 rounded-md bg-[#111827] px-3 text-[12px] font-medium text-white hover:bg-[#1F2937] disabled:opacity50"
+          <button aria-busy={saving}
+            className="h-8 rounded-md bg-[#353583] px-3 text-[12px] font-medium text-white hover:bg-[#292966] disabled:opacity50"
             onClick={handleSave}
             disabled={saving}
           >
@@ -122,54 +122,54 @@ function CompanySettings() {
     >
       <Section title="Legal entity" description="Appears on every tax invoice and courier manifest.">
         <Field label="Legal name">
-          <TextInput 
-            value={formData.companyName} 
+          <TextInput
+            value={formData.companyName}
             onChange={(e) => updateField("companyName", e.target.value)}
-            placeholder="Company Legal Name" 
+            placeholder="Company Legal Name"
           />
         </Field>
         <Field label="Email" cols={1}>
-          <TextInput 
+          <TextInput
             type="email"
-            value={formData.email} 
+            value={formData.email}
             onChange={(e) => updateField("email", e.target.value)}
-            placeholder="company@example.com" 
+            placeholder="company@example.com"
           />
         </Field>
         <Field label="GSTIN">
-          <TextInput 
-            value={formData.companyGstin} 
+          <TextInput
+            value={formData.companyGstin}
             onChange={(e) => updateField("companyGstin", e.target.value)}
-            placeholder="27AABCU9603R1ZM" 
+            placeholder="27AABCU9603R1ZM"
           />
         </Field>
         <Field label="Phone">
-          <TextInput 
-            value={formData.companyPhone} 
+          <TextInput
+            value={formData.companyPhone}
             onChange={(e) => updateField("companyPhone", e.target.value)}
-            placeholder="+91 9876543210" 
+            placeholder="+91 9876543210"
           />
         </Field>
       </Section>
 
       <Section title="Registered address" description="Head office address printed on legal documents.">
         <Field label="Street">
-          <TextArea 
-            value={formData.companyAddress} 
+          <TextArea
+            value={formData.companyAddress}
             onChange={(e) => updateField("companyAddress", e.target.value)}
-            placeholder="Street address" 
+            placeholder="Street address"
           />
         </Field>
         <Field label="City / State / PIN" cols={2}>
-          <TextInput 
-            value={formData.companyCity} 
+          <TextInput
+            value={formData.companyCity}
             onChange={(e) => updateField("companyCity", e.target.value)}
-            placeholder="City" 
+            placeholder="City"
           />
-          <TextInput 
-            value={formData.clinicAddress} 
+          <TextInput
+            value={formData.clinicAddress}
             onChange={(e) => updateField("clinicAddress", e.target.value)}
-            placeholder="State — PIN" 
+            placeholder="State — PIN"
           />
         </Field>
       </Section>
@@ -186,7 +186,7 @@ function CompanySettings() {
             { name: "Delhi NCR", addr: "Sector 63, Noida, UP 201301", gstin: "09AAACS1234K1Z1" },
             { name: "Kolkata East", addr: "Salt Lake Sector V, Kolkata 700091", gstin: "19AAACS1234K1Z8" },
           ].map((w) => (
-            <div key={w.name} className="flex items-start justify-between gap-4 p-3.5">
+            <div key={w.name} className="flex flex-wrap items-start justify-between gap-4 p-3.5">
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-md bg-[#EEF2FF] text-[#4F46E5]">
                   <Building2 className="h-4 w-4" />

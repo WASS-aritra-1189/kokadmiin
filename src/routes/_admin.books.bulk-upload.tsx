@@ -24,9 +24,9 @@ function BulkUploadPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Books</div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Bulk upload</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Bulk upload</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">Import thousands of new titles in one go via CSV, XLSX or ONIX 3.0.</p>
         </div>
         <a href="#" className="h-8 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium flex items-center">Download template ↓</a>
@@ -34,7 +34,7 @@ function BulkUploadPage() {
 
       <div className="mt-5 flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white p-2 text-[12px]">
         {["Upload file", "Map columns", "Preview & validate", "Import"].map((s, i) => (
-          <div key={s} className={"flex items-center gap-2 rounded-md px-3 py-1.5 " + (i === step ? "bg-[#111827] text-white" : i < step ? "bg-[#DCFCE7] text-[#166534]" : "text-[#6B7280]")}>
+          <div key={s} className={"flex items-center gap-2 rounded-md px-3 py-1.5 " + (i === step ? "bg-[#353583] text-white" : i < step ? "bg-[#DCFCE7] text-[#166534]" : "text-[#6B7280]")}>
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/10 text-[10px] font-semibold">{i + 1}</span>
             {s}
           </div>
@@ -92,7 +92,7 @@ function BulkUploadPage() {
             <button onClick={() => setStep(Math.max(0, step - 1))} className="h-8 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium">← Back</button>
             <div className="flex items-center gap-2">
               <button className="h-8 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium">Download error report</button>
-              <button className="h-8 rounded-md bg-[#111827] px-3 text-[12px] font-medium text-white">Import {okCount + warnCount} valid rows →</button>
+              <button className="h-8 rounded-md bg-[#353583] px-3 text-[12px] font-medium text-white">Import {okCount + warnCount} valid rows →</button>
             </div>
           </div>
         </div>

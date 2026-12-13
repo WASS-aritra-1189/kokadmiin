@@ -2,12 +2,12 @@
 import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { 
-  Plus, 
-  Search, 
-  Eye, 
-  Edit, 
-  Trash2, 
+import {
+  Plus,
+  Search,
+  Eye,
+  Edit,
+  Trash2,
   Loader2,
   X,
   Mail,
@@ -56,9 +56,9 @@ function SchoolsPage() {
       if (search) params.search = search;
       if (statusFilter) params.status = statusFilter;
       if (visibilityFilter !== "") params.showInEcommerce = visibilityFilter === "true";
-      
+
       const response = await schoolService.getAll(params);
-      
+
       // Response structure: { data: School[], total: number, page: number, limit: number }
       setSchools(response.data || []);
       setTotal(response.total || 0);
@@ -115,15 +115,15 @@ function SchoolsPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Schools</div>
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">School Management</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">School Management</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">{total} schools in the system.</p>
         </div>
         <div className="flex items-center gap-2">
           <Link
             to="/admin/schools/create"
-            className="flex h-8 items-center gap-1.5 rounded-md bg-[#111827] px-2.5 text-[12px] font-medium text-white hover:bg-[#1F2937]"
+            className="flex h-8 items-center gap-1.5 rounded-md bg-[#353583] px-2.5 text-[12px] font-medium text-white hover:bg-[#292966]"
           >
             <Plus className="h-3.5 w-3.5" />New school
           </Link>
@@ -175,10 +175,10 @@ function SchoolsPage() {
             <thead className="text-[10px] uppercase tracking-wider text-[#6B7280]">
               <tr className="border-b border-[#E5E7EB] bg-[#FAFAF9]">
                 <th className="w-8 px-3 py-2">
-                  <input 
-                    type="checkbox" 
-                    checked={allChecked} 
-                    onChange={() => setSelected(allChecked ? new Set() : new Set(schools.map((s) => s.id)))} 
+                  <input
+                    type="checkbox"
+                    checked={allChecked}
+                    onChange={() => setSelected(allChecked ? new Set() : new Set(schools.map((s) => s.id)))}
                   />
                 </th>
                 <th className="px-3 py-2 text-left">School Name</th>
@@ -211,10 +211,10 @@ function SchoolsPage() {
               {!loading && schools.map((school) => (
                 <tr key={school.id} className="border-b border-[#F3F4F6] last:border-0 hover:bg-[#FAFAF9]">
                   <td className="px-3 py-2">
-                    <input 
-                      type="checkbox" 
-                      checked={selected.has(school.id)} 
-                      onChange={() => toggleSelection(school.id)} 
+                    <input
+                      type="checkbox"
+                      checked={selected.has(school.id)}
+                      onChange={() => toggleSelection(school.id)}
                     />
                   </td>
                   <td className="px-3 py-2">
@@ -308,7 +308,7 @@ function SchoolsPage() {
       {/* School Detail View Modal */}
       {viewSchool && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setViewSchool(null)}>
-          <div 
+          <div
             className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -323,8 +323,8 @@ function SchoolsPage() {
                   </span>
                 </div>
               </div>
-              <button 
-                onClick={() => setViewSchool(null)} 
+              <button aria-label="Close panel"
+                onClick={() => setViewSchool(null)}
                 className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6] transition-colors"
               >
                 <X className="h-5 w-5" />
@@ -451,8 +451,8 @@ function SchoolsPage() {
 
             {/* Footer */}
             <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-[#E5E7EB] bg-white px-6 py-3">
-              <button 
-                onClick={() => setViewSchool(null)} 
+              <button
+                onClick={() => setViewSchool(null)}
                 className="h-8 rounded-md border border-[#E5E7EB] bg-white px-4 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB] transition-colors"
               >
                 Close

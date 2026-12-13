@@ -8,12 +8,6 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  console.log("[AXIOS] Making API request:", {
-    url: config.url,
-    method: config.method,
-    params: config.params,
-    data: config.data,
-  });
   if (typeof window !== "undefined") {
     const raw = localStorage.getItem("bookadmin.token");
     if (raw) config.headers.Authorization = `Bearer ${raw}`;
@@ -22,21 +16,8 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (res) => {
-    console.log("[AXIOS] API response received:", {
-      url: res.config.url,
-      status: res.status,
-      data: res.data,
-    });
-    return res;
-  },
+  (res) => res,
   (err) => {
-    console.error("[AXIOS] API request failed:", {
-      url: err.config?.url,
-      method: err.config?.method,
-      status: err.response?.status,
-      error: err.message,
-    });
     if (typeof window !== "undefined" && err.response?.status === 401) {
       localStorage.removeItem("bookadmin.token");
       localStorage.removeItem("bookadmin.user");
@@ -47,32 +28,23 @@ api.interceptors.response.use(
 );
 
 // Helper to extract error message from API response
-export function getErrorMessage(err: any): string {
-  // API returned an error response
-  if (err.response?.data) {
-    const data = err.response.data;
-    
-    // Try errors array first
-    if (data?.data?.errors && Array.isArray(data.data.errors)) {
-      return data.data.errors[0];
+export function getErrorMessage(err: unknown): string {
+  if (axios.isAxiosError(err)) {
+    const data: unknown = err.response?.data;
+    if (data && typeof data === "object") {
+      const body = data as Record<string, unknown>;
+      const inner =
+        body.data && typeof body.data === "object" ? (body.data as Record<string, unknown>) : null;
+      const firstError = Array.isArray(inner?.errors)
+        ? inner.errors.find((value: unknown) => typeof value === "string" && value.trim())
+        : undefined;
+      if (typeof firstError === "string") return firstError;
+      if (typeof body.message === "string" && body.message.trim()) return body.message;
     }
-    
-    // Try messageId lookup (if we have message codes)
-    if (data?.messageId) {
-      return data.message; // Backend should return message with messageId
-    }
-    
-    // Try message directly
-    if (data?.message) {
-      return data.message;
-    }
+    if (err.code === "ECONNABORTED" || err.message === "Network Error")
+      return "Network error. Please check your connection.";
   }
-  
-  // Network error
-  if (err.code === 'ECONNABORTED' || err.message === 'Network Error') {
-    return 'Network error. Please check your connection.';
-  }
-  
-  // Default
-  return 'Something went wrong. Please try again.';
+  if (err instanceof Error && err.message === "Network Error")
+    return "Network error. Please check your connection.";
+  return "Something went wrong. Please try again.";
 }

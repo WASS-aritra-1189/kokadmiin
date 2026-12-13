@@ -21,12 +21,12 @@ export function WarehousesPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Inventory</div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Warehouses</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Warehouses</h1>
           <p className="mt-1 max-w-2xl text-[13px] text-[#6B7280]">Physical fulfilment locations with their own GSTIN, manager and stock capacity.</p>
         </div>
-        <button onClick={() => setEditing({})} className="flex h-8 items-center gap-1.5 rounded-md bg-[#111827] px-2.5 text-[12px] font-medium text-white"><Plus className="h-3.5 w-3.5" />New warehouse</button>
+        <button onClick={() => setEditing({})} className="flex h-8 items-center gap-1.5 rounded-md bg-[#353583] px-2.5 text-[12px] font-medium text-white"><Plus className="h-3.5 w-3.5" />New warehouse</button>
       </div>
 
       <div className="mt-5 grid gap-3 lg:grid-cols-2">
@@ -34,7 +34,7 @@ export function WarehousesPage() {
           const used = Math.round((w.onHand / (w.capacity ?? 10000)) * 100);
           return (
             <div key={w.id} className="rounded-lg border border-[#E5E7EB] bg-white p-4">
-              <div className="flex items-start justify-between">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#EEF2FF] text-[#4F46E5]"><Building2 className="h-5 w-5" /></div>
                   <div>
@@ -81,7 +81,7 @@ function WarehouseSheet({ w, onClose }: { w: Partial<W>; onClose: () => void }) 
             <div className="text-[11px] uppercase tracking-wider text-[#6B7280]">{w.id ? "Edit warehouse" : "New warehouse"}</div>
             <div className="text-[15px] font-semibold">{w.name || "Untitled warehouse"}</div>
           </div>
-          <button onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
+          <button aria-label="Close panel" onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-5">
           <div className="grid grid-cols-2 gap-3">
@@ -113,7 +113,7 @@ function WarehouseSheet({ w, onClose }: { w: Partial<W>; onClose: () => void }) 
           {w.id ? <button className="text-[12px] font-medium text-[#EF4444]">Deactivate</button> : <div />}
           <div className="flex gap-2">
             <button onClick={onClose} className="h-8 rounded-md border border-[#E5E7EB] px-3 text-[12px] font-medium">Cancel</button>
-            <button className="h-8 rounded-md bg-[#111827] px-3 text-[12px] font-medium text-white">Save warehouse</button>
+            <button className="h-8 rounded-md bg-[#353583] px-3 text-[12px] font-medium text-white">Save warehouse</button>
           </div>
         </div>
       </div>

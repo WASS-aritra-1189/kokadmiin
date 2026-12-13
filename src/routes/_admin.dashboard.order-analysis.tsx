@@ -88,7 +88,7 @@ function MetricCard({ label, value, subValue, icon: Icon, accent, trend }: Metri
       {/* accent top bar */}
       <div className="absolute inset-x-0 top-0 h-[3px] rounded-t-2xl" style={{ background: accent }} />
 
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div
           className="flex h-10 w-10 items-center justify-center rounded-xl"
           style={{ background: accent + "15" }}

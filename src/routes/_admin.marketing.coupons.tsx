@@ -58,14 +58,14 @@ function CouponsPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Marketing</div>
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Coupons & discount codes</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Coupons & discount codes</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">Create percentage and flat-off offers with usage caps.</p>
         </div>
         <button
           onClick={() => setSheet({ open: true, item: null })}
-          className="flex h-8 items-center gap-1.5 rounded-md bg-[#111827] px-2.5 text-[12px] font-medium text-white hover:bg-[#1F2937]"
+          className="flex h-8 items-center gap-1.5 rounded-md bg-[#353583] px-2.5 text-[12px] font-medium text-white hover:bg-[#292966]"
         >
           <Plus className="h-3.5 w-3.5" />New coupon
         </button>
@@ -121,7 +121,7 @@ function CouponsPage() {
                 const statusCls = isDeleted ? "bg-[#FEE2E2] text-[#991B1B]" : isInactive || isExpired ? "bg-[#F3F4F6] text-[#4B5563]" : isScheduled ? "bg-[#FEF3C7] text-[#92400E]" : "bg-[#DCFCE7] text-[#166534]";
                 return (
                   <tr key={c.id} className="border-b border-[#F3F4F6] last:border-0 hover:bg-[#FAFAF9]">
-                    <td className="px-3 py-2"><span className="rounded-md bg-[#111827] px-2 py-0.5 font-mono text-[11px] font-medium text-white">{c.code}</span></td>
+                    <td className="px-3 py-2"><span className="rounded-md bg-[#353583] px-2 py-0.5 font-mono text-[11px] font-medium text-white">{c.code}</span></td>
                     <td className="px-3 py-2 text-[#4B5563]">{c.discountType}</td>
                     <td className="px-3 py-2 text-right font-medium tabular-nums">{c.discountType === "PERCENTAGE" ? `${c.discountValue}%` : `₹${c.discountValue}`}</td>
                     <td className="px-3 py-2 text-right tabular-nums text-[#4B5563]">₹{c.minOrderAmount}</td>
@@ -224,7 +224,7 @@ function CouponSheet({ item, onClose, onSaved }: { item: Coupon | null; onClose:
             <div className="text-[11px] uppercase tracking-wider text-[#6B7280]">{isEdit ? "Edit coupon" : "New coupon"}</div>
             <div className="text-[15px] font-semibold">{form.code || "Untitled"}</div>
           </div>
-          <button onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
+          <button aria-label="Close panel" onClick={onClose} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
         </div>
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
@@ -278,7 +278,7 @@ function CouponSheet({ item, onClose, onSaved }: { item: Coupon | null; onClose:
           </div>
           <div className="flex items-center justify-end gap-2 border-t border-[#E5E7EB] px-5 py-3">
             <button type="button" onClick={onClose} className="h-8 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] font-medium text-[#374151]">Cancel</button>
-            <button type="submit" disabled={saving} className="h-8 rounded-md bg-[#111827] px-4 text-[12px] font-medium text-white disabled:opacity-60">
+            <button aria-busy={saving} type="submit" disabled={saving} className="h-8 rounded-md bg-[#353583] px-4 text-[12px] font-medium text-white disabled:opacity-60">
               {saving ? "Saving…" : isEdit ? "Save changes" : "Create"}
             </button>
           </div>

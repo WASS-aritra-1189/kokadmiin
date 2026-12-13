@@ -1,5 +1,12 @@
-import { Trash2 } from "lucide-react";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "./dialog";
+import { Trash2, Loader2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "./dialog";
 
 interface Props {
   open: boolean;
@@ -21,7 +28,12 @@ export function ConfirmDialog({
   onCancel,
 }: Props) {
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) onCancel(); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (!o && !loading) onCancel();
+      }}
+    >
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#FEF2F2]">
@@ -34,6 +46,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
+            disabled={loading}
             className="flex-1 h-9 rounded-md border border-[#E5E7EB] bg-white text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB]"
           >
             Cancel
@@ -42,8 +55,10 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className="flex-1 h-9 rounded-md bg-[#EF4444] text-[12px] font-medium text-white hover:bg-[#DC2626] disabled:opacity-60"
+            aria-busy={loading}
+            className="inline-flex items-center justify-center gap-2 flex-1 h-10 rounded-lg bg-[#EF4444] text-[12px] font-medium text-white hover:bg-[#DC2626] disabled:opacity-60"
           >
+            {loading && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />}
             {loading ? "Deleting…" : confirmLabel}
           </button>
         </DialogFooter>

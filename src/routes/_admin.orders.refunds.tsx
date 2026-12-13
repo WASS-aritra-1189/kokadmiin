@@ -72,7 +72,7 @@ export default function RefundsPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Orders</div>
-      <h1 className="text-[22px] font-semibold tracking-tight">Refunds</h1>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Refunds</h1>
       <p className="mt-1 text-[13px] text-[#6B7280]">All refunds issued — from cancellations, returns and exchanges.</p>
 
       {/* Summary cards */}
@@ -183,7 +183,7 @@ export default function RefundsPage() {
                 <h2 className="text-[15px] font-semibold">Refund Details</h2>
                 <p className="text-[11px] text-[#6B7280] mt-0.5 font-mono">{selected.id}</p>
               </div>
-              <button onClick={() => setSelected(null)} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
+              <button aria-label="Close panel" onClick={() => setSelected(null)} className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]">
                 <X className="h-4 w-4" />
               </button>
             </div>

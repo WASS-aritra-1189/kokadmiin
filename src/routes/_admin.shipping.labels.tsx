@@ -40,7 +40,7 @@ function LabelsPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Shipping</div>
-      <h1 className="text-[22px] font-semibold tracking-tight">Labels</h1>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Labels</h1>
       <p className="mt-1 text-[13px] text-[#6B7280]">Generate and print Shiprocket shipping labels.</p>
 
       <div className="mt-5 overflow-hidden rounded-lg border border-[#E5E7EB] bg-white">

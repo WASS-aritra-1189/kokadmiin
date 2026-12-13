@@ -53,7 +53,7 @@ function DesignationsPage() {
         </div>
         <button
           onClick={() => setSheet({ open: true, item: null })}
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-[#111827] px-4 text-[12px] font-semibold text-white shadow-sm hover:bg-[#1F2937]"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-[#353583] px-4 text-[12px] font-semibold text-white shadow-sm hover:bg-[#292966]"
         >
           <Plus className="h-4 w-4" /> New designation
         </button>
@@ -204,7 +204,7 @@ function DesignationSheet({ item, onClose, onSaved }: { item: Designation | null
             <div className="text-[11px] uppercase tracking-wider text-[#6B7280]">{isEdit ? "Edit designation" : "New designation"}</div>
             <div className="mt-1 text-[17px] font-semibold text-[#111827]">{item?.name ?? "Create a new role"}</div>
           </div>
-          <button onClick={onClose} className="rounded-full p-2 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
+          <button aria-label="Close panel" onClick={onClose} className="rounded-full p-2 text-[#6B7280] hover:bg-[#F3F4F6]"><X className="h-4 w-4" /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
@@ -251,7 +251,7 @@ function DesignationSheet({ item, onClose, onSaved }: { item: Designation | null
 
           <div className="flex items-center justify-end gap-3 border-t border-[#E5E7EB] px-5 py-4">
             <button type="button" onClick={onClose} className="h-10 rounded-xl border border-[#E5E7EB] bg-white px-4 text-[12px] font-medium text-[#374151]">Cancel</button>
-            <button type="submit" disabled={saving} className="h-10 rounded-xl bg-[#111827] px-4 text-[12px] font-medium text-white disabled:opacity-60">
+            <button aria-busy={saving} type="submit" disabled={saving} className="h-10 rounded-xl bg-[#353583] px-4 text-[12px] font-medium text-white disabled:opacity-60">
               {saving ? "Saving…" : isEdit ? "Save designation" : "Create designation"}
             </button>
           </div>

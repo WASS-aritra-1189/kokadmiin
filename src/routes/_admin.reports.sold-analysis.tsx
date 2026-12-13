@@ -90,7 +90,7 @@ function SoldAnalysisPage() {
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Reports</div>
       <div className="mt-1 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Sold Analysis</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Sold Analysis</h1>
           <p className="mt-1 text-[13px] text-[#6B7280]">Individual books sold — units and revenue per title.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

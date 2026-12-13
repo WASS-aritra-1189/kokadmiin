@@ -250,7 +250,7 @@ function DesignationPermissionsPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button
+              <button aria-busy={loading}
                 onClick={toggleSelectAll}
                 disabled={loading}
                 className="inline-flex h-9 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB] disabled:opacity-40"
@@ -260,7 +260,7 @@ function DesignationPermissionsPage() {
               <button
                 onClick={handleSave}
                 disabled={saving || loading}
-                className="inline-flex h-9 items-center gap-2 rounded-full bg-[#111827] px-4 text-[12px] font-semibold text-white disabled:opacity-60"
+                className="inline-flex h-9 items-center gap-2 rounded-full bg-[#353583] px-4 text-[12px] font-semibold text-white disabled:opacity-60"
               >
                 <Save className="h-4 w-4" />
                 {saving ? "Saving..." : "Save Permissions"}

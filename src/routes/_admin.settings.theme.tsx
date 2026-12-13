@@ -19,7 +19,7 @@ function ThemeSettings() {
           <button className="flex h-24 items-center justify-center rounded-lg border border-dashed border-[#E5E7EB] bg-white text-[12px] text-[#6B7280] hover:bg-[#FAFAF9]">
             Upload light logo · SVG or PNG
           </button>
-          <button className="flex h-24 items-center justify-center rounded-lg border border-dashed border-[#E5E7EB] bg-[#111827] text-[12px] text-white/70 hover:bg-[#1F2937]">
+          <button className="flex h-24 items-center justify-center rounded-lg border border-dashed border-[#E5E7EB] bg-[#353583] text-[12px] text-white/70 hover:bg-[#292966]">
             Upload dark logo · SVG or PNG
           </button>
         </Field>

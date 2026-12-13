@@ -15,12 +15,12 @@ export function MultiWarehousePage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Inventory</div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight">Multi-warehouse routing</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Multi-warehouse routing</h1>
           <p className="mt-1 max-w-2xl text-[13px] text-[#6B7280]">Rules that decide which warehouse ships each order. Balance stock across locations and optimise for cost or speed.</p>
         </div>
-        <button className="flex h-8 items-center gap-1.5 rounded-md bg-[#111827] px-2.5 text-[12px] font-medium text-white"><ArrowRightLeft className="h-3.5 w-3.5" />+ Transfer stock</button>
+        <button className="flex h-8 items-center gap-1.5 rounded-md bg-[#353583] px-2.5 text-[12px] font-medium text-white"><ArrowRightLeft className="h-3.5 w-3.5" />+ Transfer stock</button>
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[380px,1fr]">
@@ -108,7 +108,7 @@ export function MultiWarehousePage() {
           </div>
           <div className="flex items-center justify-between border-t border-[#F3F4F6] px-4 py-2 text-[11px] text-[#6B7280]">
             <div>Edits are staged locally. Click Save changes to sync.</div>
-            <button className="h-7 rounded-md bg-[#111827] px-3 text-[11px] font-medium text-white">Save changes</button>
+            <button className="h-7 rounded-md bg-[#353583] px-3 text-[11px] font-medium text-white">Save changes</button>
           </div>
         </div>
       </div>

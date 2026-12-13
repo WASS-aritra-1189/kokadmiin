@@ -34,7 +34,7 @@ function SystemLogs() {
           <button className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-2.5 text-[12px] font-medium text-[#374151] hover:bg-[#F9FAFB]">
             <Filter className="h-3.5 w-3.5" /> Filter
           </button>
-          <button className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#111827] px-2.5 text-[12px] font-medium text-white hover:bg-[#1F2937]">
+          <button className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#353583] px-2.5 text-[12px] font-medium text-white hover:bg-[#292966]">
             <Download className="h-3.5 w-3.5" /> Export CSV
           </button>
         </>

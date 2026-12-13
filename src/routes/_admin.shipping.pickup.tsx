@@ -92,7 +92,7 @@ function PickupPage() {
                         <button
                           disabled={scheduling === o.id || !pickupDate[o.id]}
                           onClick={() => handleSchedule(o)}
-                          className="flex items-center gap-1 rounded-md bg-[#111827] px-2 py-1 text-[11px] font-medium text-white disabled:opacity-50"
+                          className="flex items-center gap-1 rounded-md bg-[#353583] px-2 py-1 text-[11px] font-medium text-white disabled:opacity-50"
                         >
                           <Truck className="h-3 w-3" />
                           {scheduling === o.id ? "…" : "Schedule"}
@@ -121,7 +121,7 @@ function PickupPage() {
   return (
     <div className="p-6">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">Shipping</div>
-      <h1 className="text-[22px] font-semibold tracking-tight">Pickup Requests</h1>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Pickup Requests</h1>
       <p className="mt-1 text-[13px] text-[#6B7280]">Schedule and manage Shiprocket pickup requests.</p>
 
       {loading ? (

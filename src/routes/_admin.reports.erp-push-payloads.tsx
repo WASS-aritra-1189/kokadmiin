@@ -51,15 +51,19 @@ function ErpPushPayloadsPage() {
   const handleDownload = (id: string, pushId: string | null, createdAt: string) => {
     const token = typeof window !== "undefined" ? localStorage.getItem("bookadmin.token") : null;
     const url = dashboardService.downloadErpPushPayloadUrl(id);
-    fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
-      .then((r) => r.blob())
+    fetch(url, { redirect: "error", headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      .then((r) => {
+        if (!r.ok) throw new Error("Download failed. Please sign in again or retry.");
+        return r.blob();
+      })
       .then((blob) => {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `push-${pushId ?? id}-${createdAt.slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(a.href);
-      });
+      })
+      .catch(() => setError("Download failed. Please sign in again or retry."));
   };
 
   const totalPages = data ? Math.ceil(data.total / LIMIT) : 1;

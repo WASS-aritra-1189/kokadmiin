@@ -7,6 +7,7 @@ import permissionsReducer from "./slices/permissionsSlice";
 
 export function makeStore() {
   const s = configureStore({
+    devTools: import.meta.env.DEV,
     reducer: {
       auth: authReducer,
       books: booksReducer,

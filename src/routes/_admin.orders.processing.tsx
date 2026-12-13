@@ -1,3 +1,4 @@
+import { safeWebUrl, openSafeWebUrl } from "@/lib/safe-url";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Search, Truck, ExternalLink, RefreshCw } from "lucide-react";
@@ -60,7 +61,7 @@ function ProcessingPage() {
     try {
       const res = await ordersService.getLabel(order.id);
       const url = res.data?.labelUrl ?? res.labelUrl;
-      if (url) window.open(url, "_blank");
+      if (url) openSafeWebUrl(url);
     } catch (err: any) {
       setMsg({ id: order.id, text: err.response?.data?.message ?? "Failed to get label.", ok: false });
     } finally {
@@ -181,7 +182,7 @@ function ProcessingPage() {
                         )}
                         {o.trackingUrl && (
                           <a
-                            href={o.trackingUrl}
+                            href={safeWebUrl(o.trackingUrl)}
                             target="_blank"
                             rel="noreferrer"
                             title="Track shipment"

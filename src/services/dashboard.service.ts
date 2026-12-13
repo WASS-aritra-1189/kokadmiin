@@ -86,14 +86,14 @@ export const dashboardService = {
     api.get("/admin/erp/sync-logs", { params }).then(wrap),
 
   getErpSyncLogSummary: (pushId: string) =>
-    api.get(`/admin/erp/sync-logs/${pushId}/summary`).then(wrap),
+    api.get(`/admin/erp/sync-logs/${encodeURIComponent(pushId)}/summary`).then(wrap),
 
   listErpPushPayloads: (params?: { page?: number; limit?: number }) =>
     api.get("/admin/erp/push-payloads", { params }).then((r) => r?.data?.data?.Data ?? r?.data?.Data ?? wrap(r)),
 
   getErpPushPayload: (id: string) =>
-    api.get(`/admin/erp/push-payloads/${id}`).then((r) => r?.data?.data?.Data ?? r?.data?.Data ?? wrap(r)),
+    api.get(`/admin/erp/push-payloads/${encodeURIComponent(id)}`).then((r) => r?.data?.data?.Data ?? r?.data?.Data ?? wrap(r)),
 
   downloadErpPushPayloadUrl: (id: string) =>
-    `${import.meta.env.VITE_API_URL}/admin/erp/push-payloads/${id}/download`,
+    `${import.meta.env.VITE_API_URL}/admin/erp/push-payloads/${encodeURIComponent(id)}/download`,
 };

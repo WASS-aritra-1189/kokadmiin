@@ -1,3 +1,4 @@
+import { safeWebUrl } from "@/lib/safe-url";
 import { sortListPage } from "@/lib/list-sort";
 import {
   ListSearch,
@@ -609,7 +610,7 @@ function OrderDrawer({
 
           {order.trackingUrl && (
             <a
-              href={order.trackingUrl}
+              href={safeWebUrl(order.trackingUrl)}
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-medium hover:bg-[#F9FAFB]"
@@ -736,7 +737,7 @@ function OrderDrawer({
                 row(
                   "Tracking URL",
                   <a
-                    href={order.trackingUrl}
+                    href={safeWebUrl(order.trackingUrl)}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center gap-1 text-[#4F46E5] hover:underline"

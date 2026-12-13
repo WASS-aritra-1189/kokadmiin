@@ -1,3 +1,4 @@
+import { openSafeWebUrl } from "@/lib/safe-url";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Printer, RefreshCw, Search } from "lucide-react";
@@ -30,7 +31,7 @@ function LabelsPage() {
     try {
       const res = await ordersService.getLabel(o.id);
       const url = res.data?.labelUrl ?? res.labelUrl;
-      if (url) window.open(url, "_blank");
+      if (url) openSafeWebUrl(url);
       else setMsg({ id: o.id, text: "Label not ready yet.", ok: false });
     } catch (err: any) {
       setMsg({ id: o.id, text: err.response?.data?.message ?? "Failed to get label.", ok: false });

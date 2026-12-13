@@ -1,3 +1,4 @@
+import { safeWebUrl } from "@/lib/safe-url";
 import { toast } from "sonner";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
@@ -409,7 +410,7 @@ function OrderDrawer({
 
           {order.trackingUrl && (
             <a
-              href={order.trackingUrl}
+              href={safeWebUrl(order.trackingUrl)}
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-medium hover:bg-[#F9FAFB]"

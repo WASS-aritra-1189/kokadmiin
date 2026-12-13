@@ -1,3 +1,4 @@
+import { safeWebUrl } from "@/lib/safe-url";
 // src/routes/_admin/schools/index.tsx
 import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -339,7 +340,7 @@ function SchoolsPage() {
                   <img src={viewSchool.logo} alt={viewSchool.name} className="h-20 w-20 rounded-lg object-cover border border-[#E5E7EB]" />
                   <div>
                     <div className="text-[11px] text-[#6B7280]">School Logo</div>
-                    <a href={viewSchool.logo} target="_blank" rel="noreferrer" className="mt-1 text-[12px] text-[#4F46E5] hover:underline break-all">{viewSchool.logo}</a>
+                    <a href={safeWebUrl(viewSchool.logo)} target="_blank" rel="noreferrer" className="mt-1 text-[12px] text-[#4F46E5] hover:underline break-all">{viewSchool.logo}</a>
                   </div>
                 </div>
               )}
@@ -385,7 +386,7 @@ function SchoolsPage() {
                       <MapPin className="h-4 w-4 text-[#6B7280] mt-0.5 flex-shrink-0" />
                       <div>
                         <div className="text-[11px] text-[#6B7280]">Website</div>
-                        <a href={viewSchool.website} target="_blank" rel="noreferrer" className="text-[13px] text-[#4F46E5] hover:underline">{viewSchool.website}</a>
+                        <a href={safeWebUrl(viewSchool.website)} target="_blank" rel="noreferrer" className="text-[13px] text-[#4F46E5] hover:underline">{viewSchool.website}</a>
                       </div>
                     </div>
                   )}

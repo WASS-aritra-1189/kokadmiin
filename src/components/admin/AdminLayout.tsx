@@ -130,7 +130,8 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
                 user={user}
                 onLogout={() => {
                   dispatch(logout());
-                  navigate({ to: "/login" });
+                  // Drop cached API data and permissions before another staff member signs in.
+                  window.location.assign("/login");
                 }}
               />
             </div>

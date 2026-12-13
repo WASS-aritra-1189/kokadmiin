@@ -1,3 +1,4 @@
+import { openSafeWebUrl, safeWebUrl } from "@/lib/safe-url";
 import { sortListPage } from "@/lib/list-sort";
 import {
   ListSearch,
@@ -1210,7 +1211,7 @@ function BookDetailView({ book, onClose, loading }: BookDetailViewProps) {
                     src={img.url}
                     alt={`Insider ${idx + 1}`}
                     className="h-24 w-24 rounded-md object-cover border border-[#E5E7EB] hover:shadow-md transition-shadow cursor-pointer"
-                    onClick={() => window.open(img.url, "_blank")}
+                    onClick={() => { if (safeWebUrl(img.url)) openSafeWebUrl(img.url); }}
                   />
                 ))}
               </div>

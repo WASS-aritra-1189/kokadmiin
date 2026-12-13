@@ -1,3 +1,4 @@
+import { safeWebUrl } from "@/lib/safe-url";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Search, Copy, Check } from "lucide-react";
@@ -93,7 +94,7 @@ function AwbPage() {
                   </td>
                   <td className="px-3 py-2.5">
                     {o.trackingUrl ? (
-                      <a href={o.trackingUrl} target="_blank" rel="noreferrer"
+                      <a href={safeWebUrl(o.trackingUrl)} target="_blank" rel="noreferrer"
                         className="text-[11px] font-medium text-[#4F46E5] hover:underline">
                         Track →
                       </a>

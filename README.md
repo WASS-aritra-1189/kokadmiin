@@ -6,7 +6,7 @@
 
 A staff workspace for managing books, orders, customers and storefront content, with interactive dashboard charts and expandable details.
 
-[Get started](#quick-start) · [Explore the workspace](#explore-the-workspace) · [Architecture](#architecture) · [Developer guide](#developer-guide) · [Troubleshooting](#troubleshooting)
+[Get started](#quick-start) · [Explore the workspace](#explore-the-workspace) · [Architecture](#architecture) · [Developer guide](#developer-guide) · [Troubleshooting](#troubleshooting) · [Security review](docs/SECURITY_REVIEW.md)
 
 [![Dashboard preview](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png)
 
@@ -133,15 +133,16 @@ flowchart TD
 <details>
 <summary><strong>Run, build and inspect the project</strong></summary>
 
-| Command             | Purpose                                   |
-| ------------------- | ----------------------------------------- |
-| `npm run dev`       | Start the development server              |
-| `npm run build`     | Create the production frontend in `dist/` |
-| `npm run build:dev` | Build using development mode              |
-| `npm run preview`   | Serve a built frontend locally            |
-| `npm run lint`      | Run repository ESLint checks              |
-| `npx tsc --noEmit`  | Inspect TypeScript findings               |
-| `npm run format`    | Rewrite project formatting with Prettier  |
+| Command                               | Purpose                                   |
+| ------------------------------------- | ----------------------------------------- |
+| `npm run dev`                         | Start the development server              |
+| `npm run build`                       | Create the production frontend in `dist/` |
+| `npm run build:dev`                   | Build using development mode              |
+| `npm run preview`                     | Serve a built frontend locally            |
+| `node --test tests/security.test.mjs` | Run security regression checks            |
+| `npm run lint`                        | Run repository ESLint checks              |
+| `npx tsc --noEmit`                    | Inspect TypeScript findings               |
+| `npm run format`                      | Rewrite project formatting with Prettier  |
 
 There is no configured `npm test` script. Repository-wide lint and TypeScript checks have existing findings; a successful Vite build does not imply those checks pass. Validate the changed screens and their existing workflows before pushing.
 

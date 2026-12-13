@@ -25,7 +25,7 @@ function ShipmentInfo({ shipmentId, awb, pickupStatus, pickupScheduledAt }: {
       )}
       {pickupScheduledAt && <span className="text-[#6B7280]">Scheduled: {new Date(pickupScheduledAt).toLocaleString("en-IN")}</span>}
       {awb && (
-        <a href={`https://shiprocket.co/tracking/${awb}`} target="_blank" rel="noreferrer"
+        <a href={`https://shiprocket.co/tracking/${encodeURIComponent(awb)}`} target="_blank" rel="noreferrer"
           className="flex items-center gap-1 text-[#4F46E5] hover:underline">
           <ExternalLink className="h-3 w-3" /> Track
         </a>

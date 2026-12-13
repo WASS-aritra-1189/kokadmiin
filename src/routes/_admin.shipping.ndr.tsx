@@ -1,3 +1,4 @@
+import { safeWebUrl } from "@/lib/safe-url";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { AlertTriangle, ExternalLink } from "lucide-react";
@@ -62,7 +63,7 @@ function NdrPage() {
                   </td>
                   <td className="px-3 py-2.5">
                     {o.trackingUrl ? (
-                      <a href={o.trackingUrl} target="_blank" rel="noreferrer"
+                      <a href={safeWebUrl(o.trackingUrl)} target="_blank" rel="noreferrer"
                         className="flex items-center gap-1 text-[11px] font-medium text-[#4F46E5] hover:underline">
                         <ExternalLink className="h-3 w-3" /> Track
                       </a>

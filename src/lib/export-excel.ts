@@ -1,3 +1,4 @@
+import { safeCsvCell } from "./spreadsheet-security";
 import * as XLSX from 'xlsx';
 
 export interface ExcelExportColumn {
@@ -50,7 +51,7 @@ export function exportToCSV(filename: string, columns: ExcelExportColumn[], data
   const formattedData = data.map(row =>
     columns.reduce((acc, col) => {
       const value = row[col.key];
-      acc[col.header] = col.formatter ? col.formatter(value, row) : (value ?? '-');
+      acc[String(safeCsvCell(col.header))] = safeCsvCell(col.formatter ? col.formatter(value, row) : value);
       return acc;
     }, {} as Record<string, any>)
   );

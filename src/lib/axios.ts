@@ -9,6 +9,17 @@ export const api = axios.create({
 
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
+    // Never forward a staff bearer token through an absolute URL override.
+    const trusted = new URL(BASE_URL || "/", window.location.origin);
+    const destination = new URL(api.getUri(config), window.location.origin);
+    if (
+      destination.origin !== trusted.origin ||
+      destination.username ||
+      destination.password ||
+      !["https:", "http:"].includes(destination.protocol) ||
+      (window.location.protocol === "https:" && destination.protocol !== "https:")
+    )
+      throw new Error("Blocked an untrusted API destination.");
     const raw = localStorage.getItem("bookadmin.token");
     if (raw) config.headers.Authorization = `Bearer ${raw}`;
   }
